@@ -1462,6 +1462,16 @@ void AirportRTW::setPowerStateOn()
 {
     XYLog("%s\n", __FUNCTION__);
     pmPowerState = kPowerStateOn;
+    if (pciNub) {
+        pciNub->setBusMasterEnable(true);
+        pciNub->setMemoryEnable(true);
+        pciNub->configWrite8(0x41, 0);
+        initPCIPowerManagment(pciNub);
+    }
+    if (power_state && fHalService &&
+        !(fHalService->get80211Controller()->ic_ac.ac_if.if_flags & IFF_RUNNING)) {
+        enableAdapter(bsdInterface);
+    }
     pmPolicyMaker->acknowledgeSetPowerState();
 }
 

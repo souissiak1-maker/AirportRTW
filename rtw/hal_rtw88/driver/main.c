@@ -241,10 +241,12 @@ static void rtw_watch_dog_work(struct work_struct *work)
 	if (!test_bit(RTW_FLAG_RUNNING, rtwdev->flags))
 		goto unlock;
 
-	/* macOS has no complete mac80211 station iterator yet. Do not even re-arm
-	 * the periodic watchdog in this mode: besides pwr_track, the Linux watchdog
-	 * owns DIG/RA/LPS/coex transitions which assume full mac80211 state. */
-	if (rtw88_disable_watchdog_work)
+	/* macOS has no complete mac80211 station iterator yet, so skip PHY/LPS
+	 * dynamic mechanisms below.  When hardware BT coexistence is present
+	 * (efuse.btcoex), keep only traffic-busy accounting and passive BT
+	 * activity counter sampling active so shared-antenna TDMA adapts to
+	 * Wi-Fi throughput and BLE/HID activity. */
+	if (rtw88_disable_watchdog_work && !rtwdev->efuse.btcoex)
 		goto unlock;
 
 	ieee80211_queue_delayed_work(rtwdev->hw, &rtwdev->watch_dog_work,
@@ -292,6 +294,9 @@ static void rtw_watch_dog_work(struct work_struct *work)
 	rtw_coex_wl_status_check(rtwdev);
 	rtw_coex_query_bt_hid_list(rtwdev);
 	rtw_coex_active_query_bt_info(rtwdev);
+
+	if (rtw88_disable_watchdog_work)
+		goto unlock;
 
 	rtw_phy_dynamic_mechanism(rtwdev);
 
@@ -1550,7 +1555,7 @@ int rtw_core_start(struct rtw_dev *rtwdev)
 	rtwdev->ps_enabled = false;
 	clear_bit(RTW_FLAG_LEISURE_PS, rtwdev->flags);
 	clear_bit(RTW_FLAG_LEISURE_PS_DEEP, rtwdev->flags);
-	if (!rtw88_disable_watchdog_work)
+	if (!rtw88_disable_watchdog_work || rtwdev->efuse.btcoex)
 		ieee80211_queue_delayed_work(rtwdev->hw, &rtwdev->watch_dog_work,
 					     RTW_WATCH_DOG_DELAY_TIME);
 

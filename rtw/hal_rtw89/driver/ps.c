@@ -353,6 +353,11 @@ void rtw89_process_p2p_ps(struct rtw89_dev *rtwdev,
 
 void rtw89_recalc_lps(struct rtw89_dev *rtwdev)
 {
+#ifdef RTW89_MACOS
+	rtw89_leave_lps(rtwdev);
+	rtwdev->lps_enabled = false;
+	return;
+#endif
 	struct ieee80211_vif *vif, *found_vif = NULL;
 	struct rtw89_vif *rtwvif;
 	enum rtw89_entity_mode mode;

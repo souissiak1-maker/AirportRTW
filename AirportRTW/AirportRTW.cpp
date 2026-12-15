@@ -151,12 +151,12 @@ void AirportRTW::associateSSID(uint8_t *ssid, uint32_t ssid_len, const struct et
 
     // AUTHTYPE_WPA3_SAE AUTHTYPE_WPA3_FT_SAE
     // we don't really support WPA3, but we have announced we support WPA3 in card capability function. so we fake it as WPA2 to support some WPA2/WPA3 mix wifi connection.
-    if (authtype_upper == APPLE80211_AUTHTYPE_WPA3_SAE || authtype_upper == APPLE80211_AUTHTYPE_WPA3_FT_SAE) {
+    if (authtype_upper & (APPLE80211_AUTHTYPE_WPA3_SAE | APPLE80211_AUTHTYPE_WPA3_FT_SAE)) {
         wpa.i_protos |= IEEE80211_WPA_PROTO_WPA2;
         authtype_upper |= APPLE80211_AUTHTYPE_WPA2_PSK;// hack
     }
     // AUTHTYPE_WPA3_ENTERPRISE AUTHTYPE_WPA3_FT_ENTERPRISE
-    if (authtype_upper == APPLE80211_AUTHTYPE_WPA3_ENTERPRISE || authtype_upper == APPLE80211_AUTHTYPE_WPA3_FT_ENTERPRISE) {
+    if (authtype_upper & (APPLE80211_AUTHTYPE_WPA3_ENTERPRISE | APPLE80211_AUTHTYPE_WPA3_FT_ENTERPRISE)) {
         wpa.i_protos |= IEEE80211_WPA_PROTO_WPA2;
         authtype_upper |= APPLE80211_AUTHTYPE_WPA2;// hack
     }
@@ -195,6 +195,27 @@ void AirportRTW::associateSSID(uint8_t *ssid, uint32_t ssid_len, const struct et
             nwkey.i_key[key_index].i_keydat = key;
             ieee80211_ioctl_setnwkeys(ic, &nwkey);
         }
+    }
+
+    struct ieee80211_node *ni;
+    RB_FOREACH(ni, ieee80211_tree, &ic->ic_tree) {
+        if ((ic->ic_des_esslen > 0 && ni->ni_esslen == ic->ic_des_esslen &&
+             memcmp(ni->ni_essid, ic->ic_des_essid, ic->ic_des_esslen) == 0) ||
+            ((ic->ic_flags & IEEE80211_F_DESBSSID) &&
+             IEEE80211_ADDR_EQ(ic->ic_des_bssid, ni->ni_bssid))) {
+            ni->ni_fails = 0;
+        }
+    }
+
+    struct ieee80211_node *selbs = ieee80211_node_choose_bss(ic, 0, NULL);
+    if (selbs != NULL) {
+        ieee80211_node_join_bss(ic, selbs, 1);
+    } else if (ic->ic_state != IEEE80211_S_SCAN) {
+        ieee80211_new_state(ic, IEEE80211_S_SCAN, -1);
+    } else {
+        ic->ic_flags |= IEEE80211_F_ASCAN;
+        ieee80211_reset_scan(&ic->ic_ac.ac_if);
+        ieee80211_next_scan(&ic->ic_ac.ac_if);
     }
 }
 
@@ -436,6 +457,7 @@ void AirportRTW::watchdogAction(IOTimerEventSource *timer)
 void AirportRTW::fakeScanDone(OSObject *owner, IOTimerEventSource *sender)
 {
     AirportRTW *that = (AirportRTW *)owner;
+    that->fScanPending = false;
     that->getNetworkInterface()->postMessage(APPLE80211_M_SCAN_DONE);
 }
 
@@ -538,12 +560,18 @@ IOReturn AirportRTW::
 setLinkStateGated(OSObject *target, void *arg0, void *arg1, void *arg2, void *arg3)
 {
     AirportRTW *that = OSDynamicCast(AirportRTW, target);
-    IOReturn ret = that->getNetworkInterface()->setLinkState((IO80211LinkState)(uint64_t)arg0, (unsigned int)(uint64_t)arg1);
+    IO80211LinkState linkState = (IO80211LinkState)(uint64_t)arg0;
+    IOReturn ret = that->getNetworkInterface()->setLinkState(linkState, (unsigned int)(uint64_t)arg1);
+    that->getNetworkInterface()->postMessage(APPLE80211_M_LINK_CHANGED);
+    if (linkState == kIO80211NetworkLinkUp) {
+        that->getNetworkInterface()->postMessage(APPLE80211_M_BSSID_CHANGED);
+        that->getNetworkInterface()->postMessage(APPLE80211_M_SSID_CHANGED);
+    }
     if (that->fAWDLInterface) {
 #if __IO80211_TARGET >= __MAC_13_0
         that->fAWDLInterface->setEnabledBySystem(true);
 #endif
-        that->fAWDLInterface->setLinkState((IO80211LinkState)(uint64_t)arg0, (unsigned int)(uint64_t)arg1);
+        that->fAWDLInterface->setLinkState(linkState, (unsigned int)(uint64_t)arg1);
     }
     return ret;
 }
@@ -650,14 +678,44 @@ IOReturn AirportRTW::getHardwareAddress(IOEthernetAddress *addrP)
 
 IOReturn AirportRTW::setHardwareAddress(const IOEthernetAddress *addrP)
 {
-    if (!fNetIf || !addrP)
-        return kIOReturnError;
-    if_setlladdr(&fHalService->get80211Controller()->ic_ac.ac_if, addrP->bytes);
-    if (fHalService->get80211Controller()->ic_state > IEEE80211_S_INIT) {
-        fHalService->disable(fNetIf);
-        fHalService->enable(fNetIf);
+    if (!fNetIf || !addrP || (addrP->bytes[0] & 1))
+        return kIOReturnBadArgument;
+    uint8_t nonZero = 0;
+    for (int i = 0; i < ETHER_ADDR_LEN; i++)
+        nonZero |= addrP->bytes[i];
+    if (!nonZero)
+        return kIOReturnBadArgument;
+
+    struct ieee80211com *ic = fHalService->get80211Controller();
+    if (IEEE80211_ADDR_EQ(addrP->bytes, ic->ic_myaddr)) {
+        if_setlladdr(&ic->ic_ac.ac_if, addrP->bytes);
+        return kIOReturnSuccess;
     }
-    return kIOReturnSuccess;
+
+    uint8_t previous[ETHER_ADDR_LEN];
+    memcpy(previous, ic->ic_myaddr, ETHER_ADDR_LEN);
+    bool running = (ic->ic_ac.ac_if.if_flags & IFF_RUNNING) != 0;
+
+    if_setlladdr(&ic->ic_ac.ac_if, addrP->bytes);
+    IEEE80211_ADDR_COPY(ic->ic_myaddr, addrP->bytes);
+    fNetIf->setProperty(kIOMACAddress, (void *)addrP->bytes, ETHER_ADDR_LEN);
+    if (!running)
+        return kIOReturnSuccess;
+
+    ic->ic_preserve_scan_cache = 1;
+    IOReturn status = fHalService->disable(fNetIf);
+    if (status == kIOReturnSuccess)
+        status = fHalService->enable(fNetIf);
+    ic->ic_preserve_scan_cache = 0;
+    if (status == kIOReturnSuccess)
+        return kIOReturnSuccess;
+
+    if_setlladdr(&ic->ic_ac.ac_if, previous);
+    IEEE80211_ADDR_COPY(ic->ic_myaddr, previous);
+    fNetIf->setProperty(kIOMACAddress, previous, ETHER_ADDR_LEN);
+    if (!(ic->ic_ac.ac_if.if_flags & IFF_RUNNING))
+        fHalService->enable(fNetIf);
+    return status;
 }
 
 IOReturn AirportRTW::getHardwareAddressForInterface(
@@ -908,6 +966,16 @@ void AirportRTW::setPowerStateOn()
 {
     XYLog("%s\n", __FUNCTION__);
     pmPowerState = kPowerStateOn;
+    if (pciNub) {
+        pciNub->setBusMasterEnable(true);
+        pciNub->setMemoryEnable(true);
+        pciNub->configWrite8(0x41, 0);
+        initPCIPowerManagment(pciNub);
+    }
+    if (power_state && fHalService &&
+        !(fHalService->get80211Controller()->ic_ac.ac_if.if_flags & IFF_RUNNING)) {
+        enableAdapter(fNetIf);
+    }
     pmPolicyMaker->acknowledgeSetPowerState();
 }
 

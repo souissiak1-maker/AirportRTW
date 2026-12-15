@@ -357,7 +357,8 @@ bool rtw88LinuxAttach(Rtw88PciTransport *transport,
     rtw88_set_hw_callbacks(&hardwareCallbacks, context);
     activeContext = context;
     rtw88_set_tx_resume_cb(resumeTransmit);
-    rtw88_force_wifi_only();
+    // Preserve hardware efuse.btcoex so combo cards (e.g. RTL8821CE/RTL8822CE)
+    // run automatic PTA/TDMA Bluetooth coexistence via the chip scoreboard/C2H.
     memcpy(context->macAddress, hw->wiphy->perm_addr,
            sizeof(context->macAddress));
 
@@ -559,6 +560,7 @@ void rtw88LinuxPowerDown(Rtw88LinuxContext *context)
     }
     if (context->started && hw && hw->ops && hw->ops->stop) {
         WiphyGuard guard(hw);
+        rtw88_coex_power_down(hw);
         hw->ops->stop(hw, false);
         context->started = false;
     }
@@ -920,6 +922,30 @@ void rtw88LinuxScanEnd(Rtw88LinuxContext *context)
     applyReceiveFilter(context, false);
 }
 
+bool rtw88LinuxRestoreConnectedChannel(Rtw88LinuxContext *context,
+                                       bool keepScanning)
+{
+    if (!context || !context->assocChannel)
+        return false;
+    auto *hw = static_cast<struct ieee80211_hw *>(context->hardware);
+    auto *vif = static_cast<struct ieee80211_vif *>(context->vif);
+    struct ieee80211_channel *target = findChannel(hw, context->assocChannel);
+    if (!hw || !vif || !target)
+        return false;
+
+    target->band = context->assocChannel <= 14 ? NL80211_BAND_2GHZ
+                                               : NL80211_BAND_5GHZ;
+    hw->conf.chandef.chan = target;
+    hw->conf.chandef.width = context->assocWidthMHz == 80 ? NL80211_CHAN_WIDTH_80 :
+        context->assocWidthMHz == 40 ? NL80211_CHAN_WIDTH_40 : NL80211_CHAN_WIDTH_20;
+    hw->conf.chandef.center_freq1 = context->assocCenterFrequency
+        ? context->assocCenterFrequency : target->center_freq;
+    hw->conf.chandef.center_freq2 = 0;
+    WiphyGuard guard(hw);
+    rtw88_bgscan_home_channel(hw, vif, context->assocBssid, keepScanning);
+    return true;
+}
+
 bool rtw88LinuxIsScanning(Rtw88LinuxContext *context)
 {
     return context && rtw88_is_scanning();
@@ -1122,11 +1148,16 @@ bool rtw88LinuxAssociate(Rtw88LinuxContext *context,
             hw->ops->vif_cfg_changed(hw, vif, BSS_CHANGED_ASSOC);
         else if (hw->ops->bss_info_changed)
             hw->ops->bss_info_changed(hw, vif, bss,
-                                      BSS_CHANGED_ASSOC | BSS_CHANGED_QOS);
+                                      BSS_CHANGED_ASSOC | BSS_CHANGED_QOS |
+                                      BSS_CHANGED_BEACON_INT);
     }
     context->apCountry[0] = peer.country[0];
     context->apCountry[1] = peer.country[1];
     context->apCountry[2] = 0;
+    context->assocChannel = channel;
+    context->assocWidthMHz = peer.widthMHz ? peer.widthMHz : 20;
+    context->assocCenterFrequency = peer.centerFrequency;
+    memcpy(context->assocBssid, bssid, ETH_ALEN);
     {
         WiphyGuard guard(hw);
         context->apCountryApplied = airportrtw88_apply_country(hw, peer.country, 1);
@@ -1140,6 +1171,7 @@ void rtw88LinuxDisassociate(Rtw88LinuxContext *context)
         return;
     auto *hw = static_cast<struct ieee80211_hw *>(context->hardware);
     auto *vif = static_cast<struct ieee80211_vif *>(context->vif);
+    const bool wasAssociated = (vif && vif->cfg.assoc) || context->stationAdded;
     if (hw && hw->ops && vif && vif->cfg.assoc) {
         WiphyGuard guard(hw);
         vif->bss_conf.assoc = false;
@@ -1155,7 +1187,15 @@ void rtw88LinuxDisassociate(Rtw88LinuxContext *context)
         rtw88LinuxDeleteKey(context, index, true);
     }
     context->txAmpduMask = 0;
+    context->assocChannel = 0;
+    context->assocWidthMHz = 0;
+    context->assocCenterFrequency = 0;
+    memset(context->assocBssid, 0, sizeof(context->assocBssid));
     releaseStation(context);
+    if (wasAssociated && context->started && hw) {
+        WiphyGuard guard(hw);
+        rtw88_coex_media_disconnect(hw);
+    }
     if (context->apCountryApplied) {
         WiphyGuard guard(hw);
         airportrtw88_apply_country(hw, nullptr, 0);
@@ -1240,4 +1280,12 @@ void rtw88LinuxDeleteKey(Rtw88LinuxContext *context, uint8_t keyIndex,
     }
     IOFree(key, sizeof(*key));
     context->keys[slot] = nullptr;
+}
+
+bool rtw88LinuxGetCoexState(Rtw88LinuxContext *context, uint32_t outState[7])
+{
+    if (!context || !context->device || !outState)
+        return false;
+    return rtw88_get_coex_state(static_cast<struct rtw_dev *>(context->device),
+                                outState);
 }

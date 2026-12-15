@@ -415,6 +415,8 @@ irq_handler_t g_irq_handler = NULL;
 irq_handler_t g_irq_thread_fn = NULL;
 void *g_irq_dev_id = NULL;
 thread_call_t g_irq_thread_call = NULL;
+static volatile int g_irq_running = 0;
+static volatile int g_irq_pending = 0;
 
 #include "../../../include/AWDL/RTWMac80211Registry.h"
 
@@ -426,13 +428,27 @@ void rtw88_set_tx_resume_cb(void (*cb)(void)) { g_tx_resume_cb = cb; }
 
 static void rtw88_irq_thread_wrapper(thread_call_param_t param0, thread_call_param_t param1)
 {
-    if (g_irq_thread_fn && g_irq_dev_id)
-        g_irq_thread_fn(0, g_irq_dev_id);
+    (void)param0;
+    (void)param1;
+    do {
+        __sync_lock_test_and_set(&g_irq_pending, 0);
+        if (g_irq_thread_fn && g_irq_dev_id)
+            g_irq_thread_fn(0, g_irq_dev_id);
 
-    /* tx_isr has now advanced the ring read pointer and freed slots; let the
-     * kext resume TX if it had stalled the output queue for backpressure. */
-    if (g_tx_resume_cb)
-        g_tx_resume_cb();
+        /* tx_isr has now advanced the ring read pointer and freed slots; let the
+         * kext resume TX if it had stalled the output queue for backpressure. */
+        if (g_tx_resume_cb)
+            g_tx_resume_cb();
+    } while (__sync_fetch_and_add(&g_irq_pending, 0));
+
+    __sync_synchronize();
+    __sync_lock_test_and_set(&g_irq_running, 0);
+    __sync_synchronize();
+
+    if (__sync_fetch_and_add(&g_irq_pending, 0) &&
+        __sync_bool_compare_and_swap(&g_irq_running, 0, 1) &&
+        g_irq_thread_call)
+        thread_call_enter(g_irq_thread_call);
 }
 
 /* BE-ring free-slot count for the kext flow-control decision. */
@@ -450,6 +466,8 @@ int rtw88_devm_request_threaded_irq(struct device *dev, unsigned int irq,
     g_irq_handler = handler;
     g_irq_thread_fn = thread_fn;
     g_irq_dev_id = dev_id;
+    g_irq_running = 0;
+    g_irq_pending = 0;
     if (g_irq_thread_call == NULL) {
         g_irq_thread_call = thread_call_allocate((thread_call_func_t)rtw88_irq_thread_wrapper, NULL);
     }
@@ -467,6 +485,8 @@ void rtw88_devm_free_irq(struct device *dev, unsigned int irq, void *dev_id)
     g_irq_handler = NULL;
     g_irq_thread_fn = NULL;
     g_irq_dev_id = NULL;
+    g_irq_running = 0;
+    g_irq_pending = 0;
 }
 
 void rtw88_trigger_interrupt(void)
@@ -474,7 +494,10 @@ void rtw88_trigger_interrupt(void)
     if (g_irq_handler && g_irq_dev_id) {
         int ret = g_irq_handler(0, g_irq_dev_id);
         if (ret == IRQ_WAKE_THREAD && g_irq_thread_call) {
-            thread_call_enter(g_irq_thread_call);
+            __sync_lock_test_and_set(&g_irq_pending, 1);
+            __sync_synchronize();
+            if (__sync_bool_compare_and_swap(&g_irq_running, 0, 1))
+                thread_call_enter(g_irq_thread_call);
         }
     }
 }
@@ -1014,6 +1037,7 @@ void rtw88_compat_exit(void)
 #if !defined(RTW89_MACOS)
 
 #include "main.h"
+#include "coex.h"
 #include "fw.h"
 #include "reg.h"
 
@@ -1189,6 +1213,9 @@ void rtw88_sw_scan_switch_channel(struct ieee80211_hw *hw)
     struct rtw_dev *rtwdev = (struct rtw_dev *)hw->priv;
 
     mutex_lock(&rtwdev->mutex);
+    set_bit(RTW_FLAG_SCANNING, rtwdev->flags);
+    rtwdev->hal.rcr &= ~BIT_CBSSID_BCN;
+    rtw_write32(rtwdev, REG_RCR, rtwdev->hal.rcr);
     rtw_set_channel(rtwdev);
     mutex_unlock(&rtwdev->mutex);
 }
@@ -1215,26 +1242,57 @@ void rtw88_handshake_rx_filter(struct ieee80211_hw *hw, bool open)
 }
 
 /*
- * Force-disable Bluetooth coexistence by clearing efuse.btcoex.
- *
- * rtw_power_on (called from rtw_core_start) reads efuse.btcoex to decide
- * wifi_only.  When wifi_only=false the coex driver runs periodic H2C
- * queries asking the firmware to track BT activity; on a hackintosh with
- * no functional BT controller the firmware never gets a clean "BT idle"
- * reply and can leave the WiFi TX engine starved — chip stops fetching
- * BE descriptors silently, no IMR bit set, no TXPAUSE.
- *
- * Must be called AFTER rtw_pci_probe (which runs rtw_core_init to fill
- * the efuse struct) and BEFORE rtw_core_start.
+ * Notify RTW88 BT coexistence when the station disassociates or before the
+ * radio powers down.  The native MLME bridge bypasses mac80211's idle/IPS
+ * transition and station teardown does not emit COEX_MEDIA_DISCONNECT, so
+ * trigger the clean coexistence state transitions explicitly under rtwdev->mutex.
  */
-void rtw88_force_wifi_only(void)
+void rtw88_coex_media_disconnect(struct ieee80211_hw *hw)
 {
-    if (!g_rtw88_hw || !g_rtw88_hw->priv) return;
-    struct rtw_dev *rtwdev = (struct rtw_dev *)g_rtw88_hw->priv;
-    if (rtwdev->efuse.btcoex) {
-        RTW_LOG("AirportRTW: forcing wifi_only (was efuse.btcoex=1)\n");
-        rtwdev->efuse.btcoex = 0;
-    }
+    if (!hw || !hw->priv) return;
+    struct rtw_dev *rtwdev = (struct rtw_dev *)hw->priv;
+
+    mutex_lock(&rtwdev->mutex);
+    if (test_bit(RTW_FLAG_RUNNING, rtwdev->flags))
+        rtw_coex_media_status_notify(rtwdev, COEX_MEDIA_DISCONNECT);
+    mutex_unlock(&rtwdev->mutex);
+}
+
+void rtw88_coex_power_down(struct ieee80211_hw *hw)
+{
+    if (!hw || !hw->priv) return;
+    struct rtw_dev *rtwdev = (struct rtw_dev *)hw->priv;
+
+    mutex_lock(&rtwdev->mutex);
+    if (test_bit(RTW_FLAG_RUNNING, rtwdev->flags))
+        rtw_coex_ips_notify(rtwdev, COEX_IPS_ENTER);
+    mutex_unlock(&rtwdev->mutex);
+}
+
+bool rtw88_get_coex_state(struct rtw_dev *rtwdev, uint32_t out_state[7])
+{
+    if (!rtwdev || !out_state) return false;
+    const struct rtw_coex *coex = &rtwdev->coex;
+    const struct rtw_coex_stat *stat = &coex->stat;
+    const struct rtw_coex_dm *dm = &coex->dm;
+    uint32_t flags = 0;
+    if (rtwdev->efuse.btcoex) flags |= (1u << 0);
+    if (rtwdev->efuse.share_ant) flags |= (1u << 1);
+    if (!stat->bt_disabled) flags |= (1u << 2);
+    if (coex->stop_dm) flags |= (1u << 3);
+    if (coex->manual_control) flags |= (1u << 4);
+    if (coex->under_5g) flags |= (1u << 5);
+    if (stat->wl_connected) flags |= (1u << 6);
+    if (stat->wl_gl_busy) flags |= (1u << 7);
+
+    out_state[0] = stat->wl_coex_mode;
+    out_state[1] = flags;
+    out_state[2] = stat->cnt_bt[COEX_CNT_BT_INFOUPDATE];
+    out_state[3] = dm->cur_ant_pos_type;
+    out_state[4] = dm->cur_table;
+    out_state[5] = dm->cur_ps_tdma;
+    out_state[6] = dm->reason;
+    return true;
 }
 
 /*
@@ -1291,6 +1349,10 @@ void rtw88_connect_hw_setup(struct ieee80211_hw *hw,
      * frames flow.  We already hold rtwdev->mutex, matching rtw_ops_start_ap's
      * calibration call site.
      */
+    rtw_coex_connect_notify(rtwdev,
+                            rtwdev->hal.current_band_type == RTW_BAND_5G
+                                ? COEX_ASSOCIATE_5G_START
+                                : COEX_ASSOCIATE_START);
     rtwdev->need_rfk = true;
     RTW_LOG("AirportRTW: connect_hw_setup: running RF calibration (IQK/DPK/GAPK)\n");
     rtw_chip_prepare_tx(rtwdev);
@@ -1349,6 +1411,33 @@ void rtw88_restore_connected_hw(struct ieee80211_hw *hw,
     /* Firmware rate-adaptation on both bands (see rtw88_connect_hw_setup). */
     rtwdev->dm_info.fix_rate = 0xFF;
 
+    mutex_unlock(&rtwdev->mutex);
+}
+
+void rtw88_bgscan_home_channel(struct ieee80211_hw *hw,
+                               struct ieee80211_vif *vif,
+                               const uint8_t *bssid,
+                               bool keep_open_bcn)
+{
+    if (!hw || !hw->priv || !vif || !bssid) return;
+    struct rtw_dev *rtwdev = (struct rtw_dev *)hw->priv;
+    struct rtw_vif *rtwvif = (struct rtw_vif *)vif->drv_priv;
+
+    mutex_lock(&rtwdev->mutex);
+    clear_bit(RTW_FLAG_SCANNING, rtwdev->flags);
+    rtw_set_channel(rtwdev);
+    /* Home-channel calibration was already completed at association time. */
+    rtwdev->need_rfk = false;
+    if (rtwvif) {
+        memcpy(rtwvif->bssid, bssid, ETH_ALEN);
+        rtw_vif_port_config(rtwdev, rtwvif, PORT_SET_BSSID);
+    }
+    if (keep_open_bcn)
+        rtwdev->hal.rcr &= ~BIT_CBSSID_BCN;
+    else
+        rtwdev->hal.rcr |= BIT_CBSSID_BCN;
+    rtw_write32(rtwdev, REG_RCR, rtwdev->hal.rcr);
+    rtwdev->dm_info.fix_rate = 0xFF;
     mutex_unlock(&rtwdev->mutex);
 }
 

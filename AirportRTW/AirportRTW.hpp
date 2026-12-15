@@ -256,6 +256,7 @@ public:
     uint8_t power_state;
     struct ieee80211_node *fNextNodeToSend;
     bool fScanResultWrapping;
+    bool fScanPending {false};
     UInt64 rtwScanRequestCount {0};
     UInt64 rtwScanResultRequestCount {0};
     IOTimerEventSource *scanSource;

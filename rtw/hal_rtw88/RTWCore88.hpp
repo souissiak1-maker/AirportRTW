@@ -54,11 +54,19 @@ public:
     IOReturn setMulticastList(IOEthernetAddress *addresses, int count) override;
 
 private:
+    enum class BgScanPhase : uint8_t {
+        Idle = 0,
+        EnterPS,
+        OffChannel,
+    };
+
     /* net80211 -> rtw88 hardware callbacks. */
     static int newstate(struct ieee80211com *, enum ieee80211_state, int);
+    static int bgscanStart(struct ieee80211com *);
     static void start(struct _ifnet *);
     static void watchdog(struct _ifnet *);
     static void scanDwellExpired(OSObject *, IOTimerEventSource *);
+    static void bgScanTimerExpired(OSObject *, IOTimerEventSource *);
     static void associationRecoveryExpired(OSObject *, IOTimerEventSource *);
     static void receive(void *, const uint8_t *, size_t, int32_t, uint16_t,
                         bool, bool, uint32_t, bool);
@@ -80,15 +88,31 @@ private:
 
     bool attachNet80211();
     void detachNet80211();
+    void sendNullData(bool powerSave);
+    void sendBgScanProbeReq(uint8_t channel, const uint8_t *ssid = nullptr,
+                            uint8_t ssidLen = 0);
+    void finishBgScan();
+    void abortBgScan(bool restoreHome);
 
     struct rtw88_softc sc {};
     IOPCIDevice *pciDevice {nullptr};
     Rtw88PciTransport *transport {nullptr};
     IOTimerEventSource *scanDwellTimer {nullptr};
+    IOTimerEventSource *bgScanTimer {nullptr};
     IOTimerEventSource *associationRecoveryTimer {nullptr};
     Rtw88LinuxContext linuxContext {};
     volatile UInt64 scanChannelCount {0};
+    volatile UInt64 bgScanCount {0};
+    uint8_t bgScanChannels[64] {};
+    uint8_t bgScanChannelCount {0};
+    uint8_t bgScanIndex {0};
+    uint8_t bgScanBurstCount {0};
+    BgScanPhase bgScanPhase {BgScanPhase::Idle};
+    bool bgScanActive {false};
+    time_t lastBgScanCompleteSec {0};
     RTWAwdl::Observer awdlObserver;
+    uint32_t publishedCoexState[7] {};
+    bool hasPublishedCoexState {false};
     volatile UInt64 rawReceiveCount {0};
     volatile UInt64 acceptedReceiveCount {0};
     volatile UInt64 beaconProbeCount {0};

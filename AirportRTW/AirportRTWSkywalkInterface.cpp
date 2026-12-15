@@ -125,12 +125,12 @@ void AirportRTWSkywalkInterface::associateSSID(uint8_t *ssid, uint32_t ssid_len,
 
     // AUTHTYPE_WPA3_SAE AUTHTYPE_WPA3_FT_SAE
     // we don't really support WPA3, but we have announced we support WPA3 in card capability function. so we fake it as WPA2 to support some WPA2/WPA3 mix wifi connection.
-    if (authtype_upper == APPLE80211_AUTHTYPE_WPA3_SAE || authtype_upper == APPLE80211_AUTHTYPE_WPA3_FT_SAE) {
+    if (authtype_upper & (APPLE80211_AUTHTYPE_WPA3_SAE | APPLE80211_AUTHTYPE_WPA3_FT_SAE)) {
         wpa.i_protos |= IEEE80211_WPA_PROTO_WPA2;
         authtype_upper |= APPLE80211_AUTHTYPE_WPA2_PSK;// hack
     }
     // AUTHTYPE_WPA3_ENTERPRISE AUTHTYPE_WPA3_FT_ENTERPRISE
-    if (authtype_upper == APPLE80211_AUTHTYPE_WPA3_ENTERPRISE || authtype_upper == APPLE80211_AUTHTYPE_WPA3_FT_ENTERPRISE) {
+    if (authtype_upper & (APPLE80211_AUTHTYPE_WPA3_ENTERPRISE | APPLE80211_AUTHTYPE_WPA3_FT_ENTERPRISE)) {
         wpa.i_protos |= IEEE80211_WPA_PROTO_WPA2;
         authtype_upper |= APPLE80211_AUTHTYPE_WPA2;// hack
     }
@@ -170,6 +170,27 @@ void AirportRTWSkywalkInterface::associateSSID(uint8_t *ssid, uint32_t ssid_len,
             ieee80211_ioctl_setnwkeys(ic, &nwkey);
         }
     }
+
+    struct ieee80211_node *ni;
+    RB_FOREACH(ni, ieee80211_tree, &ic->ic_tree) {
+        if ((ic->ic_des_esslen > 0 && ni->ni_esslen == ic->ic_des_esslen &&
+             memcmp(ni->ni_essid, ic->ic_des_essid, ic->ic_des_esslen) == 0) ||
+            ((ic->ic_flags & IEEE80211_F_DESBSSID) &&
+             IEEE80211_ADDR_EQ(ic->ic_des_bssid, ni->ni_bssid))) {
+            ni->ni_fails = 0;
+        }
+    }
+
+    struct ieee80211_node *selbs = ieee80211_node_choose_bss(ic, 0, NULL);
+    if (selbs != NULL) {
+        ieee80211_node_join_bss(ic, selbs, 1);
+    } else if (ic->ic_state != IEEE80211_S_SCAN) {
+        ieee80211_new_state(ic, IEEE80211_S_SCAN, -1);
+    } else {
+        ic->ic_flags |= IEEE80211_F_ASCAN;
+        ieee80211_reset_scan(&ic->ic_ac.ac_if);
+        ieee80211_next_scan(&ic->ic_ac.ac_if);
+    }
 }
 
 void AirportRTWSkywalkInterface::setPTK(const u_int8_t *key, size_t key_len) {
@@ -206,8 +227,9 @@ void AirportRTWSkywalkInterface::setPTK(const u_int8_t *key, size_t key_len) {
         else
             XYLog("setting PTK successfully\n");
         ni->ni_flags &= ~IEEE80211_NODE_RSN_NEW_PTK;
-        ni->ni_flags &= ~IEEE80211_NODE_TXRXPROT;
-        ni->ni_flags |= IEEE80211_NODE_RXPROT;
+        ni->ni_flags |= IEEE80211_NODE_TXRXPROT;
+        ni->ni_port_valid = 1;
+        ni->ni_assoc_fail = 0;
     } else if (ni->ni_rsncipher != IEEE80211_CIPHER_USEGROUP)
         XYLog("%s: unexpected pairwise key update received from %s\n",
               ic->ic_if.if_xname, ether_sprintf(ni->ni_macaddr));
@@ -631,7 +653,7 @@ IOReturn AirportRTWSkywalkInterface::
 getRSSI(struct apple80211_rssi_data *rd)
 {
     struct ieee80211com *ic = fHalService->get80211Controller();
-    if (ic->ic_state == IEEE80211_S_RUN) {
+    if (ic->ic_state == IEEE80211_S_RUN && ic->ic_bss != NULL && rd) {
         memset(rd, 0, sizeof(*rd));
         rd->num_radios = 1;
         rd->rssi_unit = APPLE80211_UNIT_DBM;
@@ -676,7 +698,8 @@ setRSN_IE(struct apple80211_rsn_ie_data *data)
         return kIOReturnError;
     static_assert(sizeof(ic->ic_rsn_ie_override) == APPLE80211_MAX_RSN_IE_LEN, "Max RSN IE length mismatch");
     memcpy(ic->ic_rsn_ie_override, data->ie, APPLE80211_MAX_RSN_IE_LEN);
-    if (ic->ic_state == IEEE80211_S_RUN && ic->ic_bss != nullptr)
+    if (data->len > 2 && data->ie[1] > 0 &&
+        ic->ic_state == IEEE80211_S_RUN && ic->ic_bss != nullptr)
         ieee80211_save_ie(data->ie, &ic->ic_bss->ni_rsnie);
     return kIOReturnSuccess;
 #else
@@ -749,22 +772,46 @@ setASSOCIATE(struct apple80211_assoc_data *ad)
 
     if (!ad)
         return kIOReturnError;
-    
-    if (ic->ic_state < IEEE80211_S_SCAN)
-        return kIOReturnSuccess;
-    
-    if (ic->ic_state == IEEE80211_S_ASSOC || ic->ic_state == IEEE80211_S_AUTH)
-        return kIOReturnSuccess;
+
+    if (ic->ic_state < IEEE80211_S_SCAN) {
+        if (!(ic->ic_ac.ac_if.if_flags & IFF_RUNNING))
+            return kIOReturnNotReady;
+        ieee80211_new_state(ic, IEEE80211_S_SCAN, -1);
+    }
+
+    if (ic->ic_state == IEEE80211_S_ASSOC || ic->ic_state == IEEE80211_S_AUTH) {
+        if (ic->ic_mgt_timer > 0 &&
+            ic->ic_des_esslen == (int)ad->ad_ssid_len &&
+            memcmp(ic->ic_des_essid, ad->ad_ssid, ad->ad_ssid_len) == 0) {
+            return kIOReturnSuccess;
+        }
+        ic->ic_preserve_scan_cache = 1;
+        ieee80211_new_state(ic, IEEE80211_S_SCAN, -1);
+        ic->ic_preserve_scan_cache = 0;
+    } else if (ic->ic_state == IEEE80211_S_RUN) {
+        if (ic->ic_bss != NULL) {
+            IEEE80211_SEND_MGMT(ic, ic->ic_bss, IEEE80211_FC0_SUBTYPE_DEAUTH,
+                                IEEE80211_REASON_AUTH_LEAVE);
+        }
+        ic->ic_preserve_scan_cache = 1;
+        ieee80211_new_state(ic, IEEE80211_S_SCAN, -1);
+        ic->ic_preserve_scan_cache = 0;
+    }
 
     if (ad->ad_mode != APPLE80211_AP_MODE_IBSS) {
         disassocIsVoluntary = false;
+        bzero(&auth_type_data, sizeof(auth_type_data));
         auth_type_data.version = APPLE80211_VERSION;
         auth_type_data.authtype_upper = ad->ad_auth_upper;
         auth_type_data.authtype_lower = ad->ad_auth_lower;
         setAUTH_TYPE(&auth_type_data);
+        bzero(&rsn_ie_data, sizeof(rsn_ie_data));
         rsn_ie_data.version = APPLE80211_VERSION;
-        rsn_ie_data.len = ad->ad_rsn_ie[1] + 2;
-        memcpy(rsn_ie_data.ie, ad->ad_rsn_ie, rsn_ie_data.len);
+        if (ad->ad_rsn_ie_len > 0 && ad->ad_rsn_ie[1] > 0 &&
+            (size_t)(ad->ad_rsn_ie[1] + 2) <= sizeof(rsn_ie_data.ie)) {
+            rsn_ie_data.len = ad->ad_rsn_ie[1] + 2;
+            memcpy(rsn_ie_data.ie, ad->ad_rsn_ie, rsn_ie_data.len);
+        }
         setRSN_IE(&rsn_ie_data);
 
         associateSSID(ad->ad_ssid, ad->ad_ssid_len, ad->ad_bssid, ad->ad_auth_lower, ad->ad_auth_upper, ad->ad_key.key, ad->ad_key.key_len, ad->ad_key.key_index);
@@ -783,20 +830,19 @@ setDISASSOCIATE(struct apple80211_disassoc_data *ad)
     
     if (ic->ic_state > IEEE80211_S_AUTH && ic->ic_bss != NULL)
         IEEE80211_SEND_MGMT(ic, ic->ic_bss, IEEE80211_FC0_SUBTYPE_DEAUTH, IEEE80211_REASON_AUTH_LEAVE);
-    
-    if (ic->ic_state == IEEE80211_S_ASSOC || ic->ic_state == IEEE80211_S_AUTH)
-        return kIOReturnSuccess;
-    
+
     disassocIsVoluntary = true;
 
     ieee80211_del_ess(ic, nullptr, 0, 1);
     ieee80211_deselect_ess(ic);
 #ifdef USE_APPLE_SUPPLICANT
-    ic->ic_rsn_ie_override[1] = 0;
+    bzero(ic->ic_rsn_ie_override, sizeof(ic->ic_rsn_ie_override));
 #endif
     ic->ic_assoc_status = APPLE80211_STATUS_UNAVAILABLE;
     ic->ic_deauth_reason = APPLE80211_REASON_ASSOC_LEAVING;
-    ieee80211_new_state(ic, IEEE80211_S_SCAN, -1);
+    ic->ic_mgt_timer = 0;
+    if (ic->ic_state > IEEE80211_S_SCAN)
+        ieee80211_new_state(ic, IEEE80211_S_SCAN, -1);
     return kIOReturnSuccess;
 }
 
@@ -866,6 +912,10 @@ setSCANCACHE_CLEAR(void *req)
     //if doing background or active scan, don't free nodes.
     if ((ic->ic_flags & IEEE80211_F_BGSCAN) || (ic->ic_flags & IEEE80211_F_ASCAN))
         return kIOReturnSuccess;
+    if (ic->ic_state == IEEE80211_S_RUN) {
+        ieee80211_iterate_nodes(ic, ieee80211_node_raise_inact, NULL);
+        return kIOReturnSuccess;
+    }
     ieee80211_free_allnodes(ic, 0);
     return kIOReturnSuccess;
 }
@@ -936,6 +986,8 @@ setSCAN_REQ(struct apple80211_scan_data *sd)
     if (ic->ic_state <= IEEE80211_S_INIT)
         return 22;
     if (sd->scan_type == APPLE80211_SCAN_TYPE_FAST || sd->scan_type == APPLE80211_SCAN_TYPE_PASSIVE) {
+        if (instance)
+            instance->fScanPending = true;
         if (scanSource) {
             scanSource->setTimeoutMS(scanDoneDelayMS);
             scanSource->enable();
@@ -943,8 +995,14 @@ setSCAN_REQ(struct apple80211_scan_data *sd)
         return kIOReturnSuccess;
     }
     ieee80211_begin_cache_bgscan(&ic->ic_ac.ac_if);
+    if (instance)
+        instance->fScanPending = true;
     if (scanSource) {
-        scanSource->setTimeoutMS(scanDoneDelayMS);
+        const UInt32 delayMS =
+            ((ic->ic_flags & IEEE80211_F_BGSCAN) ||
+             (ic->ic_state == IEEE80211_S_SCAN && ic->ic_nnodes == 0))
+            ? 8000 : scanDoneDelayMS;
+        scanSource->setTimeoutMS(delayMS);
         scanSource->enable();
     }
     return kIOReturnSuccess;

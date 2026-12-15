@@ -77,6 +77,12 @@ eventHandler(struct ieee80211com *ic, int msgCode, void *data)
         case IEEE80211_EVT_STA_DEAUTH:
             interface->postMessage(APPLE80211_M_DEAUTH_RECEIVED, NULL, 0, 0);
             break;
+        case IEEE80211_EVT_SCAN_DONE:
+            if (that && that->fScanPending && that->scanSource) {
+                that->scanSource->setTimeoutMS(10);
+                that->scanSource->enable();
+            }
+            break;
         default:
             break;
     }
@@ -93,6 +99,7 @@ void AirportRTW::fakeScanDone(OSObject *owner, IOTimerEventSource *sender)
 {
     UInt32 msg = 0;
     AirportRTW *that = (AirportRTW *)owner;
+    that->fScanPending = false;
     that->fNetIf->postMessage(APPLE80211_M_SCAN_DONE, &msg, 4, 0);
 }
 
@@ -602,14 +609,48 @@ IOReturn AirportRTW::getHardwareAddress(IOEthernetAddress *addrP)
 
 IOReturn AirportRTW::setHardwareAddress(const void *addrP, UInt32 addrBytes)
 {
-    if (!fNetIf || !addrP)
+    const UInt8 *address = static_cast<const UInt8 *>(addrP);
+    if (!fNetIf || !bsdInterface || !address || addrBytes != ETHER_ADDR_LEN || (address[0] & 1))
+        return kIOReturnBadArgument;
+    uint8_t nonZero = 0;
+    for (UInt32 i = 0; i < ETHER_ADDR_LEN; i++)
+        nonZero |= address[i];
+    if (!nonZero)
+        return kIOReturnBadArgument;
+
+    struct ieee80211com *ic = fHalService->get80211Controller();
+    if (ifnet_set_lladdr(bsdInterface->getIfnet(), address, addrBytes))
         return kIOReturnError;
-    if_setlladdr(&fHalService->get80211Controller()->ic_ac.ac_if, (const UInt8 *)addrP);
-    if (fHalService->get80211Controller()->ic_state > IEEE80211_S_INIT) {
-        fHalService->disable(bsdInterface);
-        fHalService->enable(bsdInterface);
+    bsdInterface->setProperty(kIOMACAddress, const_cast<UInt8 *>(address), addrBytes);
+    if (IEEE80211_ADDR_EQ(address, ic->ic_myaddr)) {
+        if_setlladdr(&ic->ic_ac.ac_if, address);
+        return kIOReturnSuccess;
     }
-    return kIOReturnSuccess;
+
+    uint8_t previous[ETHER_ADDR_LEN];
+    memcpy(previous, ic->ic_myaddr, ETHER_ADDR_LEN);
+    bool running = (ic->ic_ac.ac_if.if_flags & IFF_RUNNING) != 0;
+
+    if_setlladdr(&ic->ic_ac.ac_if, address);
+    IEEE80211_ADDR_COPY(ic->ic_myaddr, address);
+    if (!running)
+        return kIOReturnSuccess;
+
+    ic->ic_preserve_scan_cache = 1;
+    IOReturn status = fHalService->disable(bsdInterface);
+    if (status == kIOReturnSuccess)
+        status = fHalService->enable(bsdInterface);
+    ic->ic_preserve_scan_cache = 0;
+    if (status == kIOReturnSuccess)
+        return kIOReturnSuccess;
+
+    if_setlladdr(&ic->ic_ac.ac_if, previous);
+    IEEE80211_ADDR_COPY(ic->ic_myaddr, previous);
+    ifnet_set_lladdr(bsdInterface->getIfnet(), previous, ETHER_ADDR_LEN);
+    bsdInterface->setProperty(kIOMACAddress, previous, ETHER_ADDR_LEN);
+    if (!(ic->ic_ac.ac_if.if_flags & IFF_RUNNING))
+        fHalService->enable(bsdInterface);
+    return status;
 }
 
 UInt32 AirportRTW::getFeatures() const
@@ -1049,5 +1090,15 @@ void AirportRTW::setPowerStateOn()
 {
     XYLog("%s\n", __FUNCTION__);
     pmPowerState = kPowerStateOn;
+    if (pciNub) {
+        pciNub->setBusMasterEnable(true);
+        pciNub->setMemoryEnable(true);
+        pciNub->configWrite8(0x41, 0);
+        initPCIPowerManagment(pciNub);
+    }
+    if (power_state && fHalService &&
+        !(fHalService->get80211Controller()->ic_ac.ac_if.if_flags & IFF_RUNNING)) {
+        enableAdapter(bsdInterface);
+    }
     pmPolicyMaker->acknowledgeSetPowerState();
 }

@@ -84,6 +84,17 @@ bool RTWCore88::attach(IOPCIDevice *device)
         goto fail;
     }
 
+    RTW_DIAGNOSTIC(device->setProperty("RTWHALStage", "background scan timer"));
+    bgScanTimer = IOTimerEventSource::timerEventSource(
+        this, &RTWCore88::bgScanTimerExpired);
+    if (!bgScanTimer)
+        goto fail;
+    if (getMainWorkLoop()->addEventSource(bgScanTimer) != kIOReturnSuccess) {
+        bgScanTimer->release();
+        bgScanTimer = nullptr;
+        goto fail;
+    }
+
     RTW_DIAGNOSTIC(device->setProperty("RTWHALStage", "association recovery timer"));
     associationRecoveryTimer = IOTimerEventSource::timerEventSource(
         this, &RTWCore88::associationRecoveryExpired);
@@ -138,6 +149,12 @@ fail:
         associationRecoveryTimer->release();
         associationRecoveryTimer = nullptr;
     }
+    if (bgScanTimer) {
+        bgScanTimer->cancelTimeout();
+        getMainWorkLoop()->removeEventSource(bgScanTimer);
+        bgScanTimer->release();
+        bgScanTimer = nullptr;
+    }
     if (scanDwellTimer) {
         scanDwellTimer->cancelTimeout();
         getMainWorkLoop()->removeEventSource(scanDwellTimer);
@@ -167,6 +184,13 @@ void RTWCore88::detach(IOPCIDevice *device)
     RTW_LOG("AirportRTW: detach begin\n");
     if (transport)
         transport->disableInterrupts();
+    if (bgScanTimer) {
+        bgScanTimer->cancelTimeout();
+        bgScanTimer->disable();
+        getMainWorkLoop()->removeEventSource(bgScanTimer);
+        bgScanTimer->release();
+        bgScanTimer = nullptr;
+    }
     if (scanDwellTimer) {
         scanDwellTimer->cancelTimeout();
         scanDwellTimer->disable();
@@ -198,9 +222,9 @@ IOReturn RTWCore88::enable(IONetworkInterface *interface)
     if (sc.sc_flags & RTW88_FLAG_ENABLED)
         return kIOReturnSuccess;
     CountryChangeNotification countryUpdate(this, &sc.sc_ic);
-#ifdef AIRPORT_WCL
     if (!rtw88LinuxSetMacAddress(&linuxContext, sc.sc_ic.ic_myaddr))
         return kIOReturnBadArgument;
+#ifdef AIRPORT_WCL
     if (sc.sc_ic.ic_event_handler)
         sc.sc_ic.ic_event_handler(&sc.sc_ic, IEEE80211_EVT_DRIVER_RESET_BEGIN, nullptr);
 #endif
@@ -241,6 +265,7 @@ IOReturn RTWCore88::disable(IONetworkInterface *interface)
 {
     (void)interface;
     RTW_LOG("AirportRTW: Wi-Fi disable begin\n");
+    abortBgScan(false);
     if (associationRecoveryTimer)
         associationRecoveryTimer->cancelTimeout();
     associationRecoveryPending = 0;
@@ -254,9 +279,9 @@ IOReturn RTWCore88::disable(IONetworkInterface *interface)
     sc.sc_sta = nullptr;
     sc.sc_flags &= ~(RTW88_FLAG_ENABLED | RTW88_FLAG_SCANNING |
                      RTW88_FLAG_FW_RUNNING | RTW88_FLAG_INTERFACE);
-#ifdef AIRPORT_WCL
     if (scanDwellTimer)
         scanDwellTimer->cancelTimeout();
+#ifdef AIRPORT_WCL
     if (sc.sc_ic.ic_event_handler)
         sc.sc_ic.ic_event_handler(&sc.sc_ic, IEEE80211_EVT_DRIVER_STOPPED, nullptr);
 #endif
@@ -347,6 +372,8 @@ bool RTWCore88::transmitAwdlAction(const uint8_t *frame, size_t length,
 
 void RTWCore88::clearScanningFlags()
 {
+    if (bgScanActive)
+        abortBgScan(true);
     sc.sc_flags &= ~RTW88_FLAG_SCANNING;
 }
 
@@ -457,6 +484,7 @@ bool RTWCore88::attachNet80211()
 
     sc.sc_newstate = ic->ic_newstate;
     ic->ic_newstate = newstate;
+    ic->ic_bgscan_start = bgscanStart;
     ic->ic_set_key = setKey;
     ic->ic_delete_key = deleteKey;
     ic->ic_updateslot = updateSlot;
@@ -476,6 +504,22 @@ void RTWCore88::watchdog(struct _ifnet *ifp)
     if (!sc)
         return;
     auto *owner = container_of(sc, RTWCore88, sc);
+    uint32_t coexState[7] = {};
+    if (rtw88LinuxGetCoexState(&owner->linuxContext, coexState) &&
+        (!owner->hasPublishedCoexState ||
+         memcmp(coexState, owner->publishedCoexState, sizeof(coexState)) != 0)) {
+        if (auto *coexController = owner->getController()) {
+            static const char *keys[7] = {
+                "RTW88CoexMode", "RTW88CoexFlags", "RTW88CoexBTInfoUpdates",
+                "RTW88CoexAntPhase", "RTW88CoexTable", "RTW88CoexTDMA",
+                "RTW88CoexReason"
+            };
+            for (unsigned i = 0; i < 7; ++i)
+                coexController->setProperty(keys[i], uint64_t(coexState[i]), 32);
+            memcpy(owner->publishedCoexState, coexState, sizeof(coexState));
+            owner->hasPublishedCoexState = true;
+        }
+    }
     if (sc->sc_ic.ic_state == IEEE80211_S_RUN) {
         if (owner->associationRunWatchdogTicks < 5)
             ++owner->associationRunWatchdogTicks;
@@ -487,6 +531,26 @@ void RTWCore88::watchdog(struct _ifnet *ifp)
             owner->associationRecoveryAttemptActive = 0;
         }
     }
+#ifndef AIRPORT_WCL
+    if ((sc->sc_ic.ic_state == IEEE80211_S_AUTH ||
+         sc->sc_ic.ic_state == IEEE80211_S_ASSOC) &&
+        sc->sc_ic.ic_mgt_timer > 0 && owner->getMainCommandGate()) {
+        owner->getMainCommandGate()->runAction(
+            [](OSObject *, void *arg0, void *, void *, void *) -> IOReturn {
+                auto *hal = static_cast<struct rtw88_softc *>(arg0);
+                if ((hal->sc_flags & RTW88_FLAG_ENABLED) &&
+                    (hal->sc_ic.ic_state == IEEE80211_S_AUTH ||
+                     hal->sc_ic.ic_state == IEEE80211_S_ASSOC)) {
+                    ieee80211_watchdog(&hal->sc_ic.ic_if);
+                }
+                return kIOReturnSuccess;
+            },
+            sc);
+    } else if (sc->sc_ic.ic_state == IEEE80211_S_RUN &&
+               !(sc->sc_ic.ic_flags & IEEE80211_F_BGSCAN)) {
+        sc->sc_ic.ic_mgt_timer = 0;
+    }
+#endif
 #if RTW_DIAGNOSTICS
     IOEthernetController *controller = owner->getController();
     if (!controller)
@@ -494,6 +558,7 @@ void RTWCore88::watchdog(struct _ifnet *ifp)
     RTW_DIAGNOSTIC(controller->setProperty("RTW88InterruptCount",
                             owner->transport ? owner->transport->getInterruptCount() : 0, 64));
     RTW_DIAGNOSTIC(controller->setProperty("RTW88ScanChannelCount", owner->scanChannelCount, 64));
+    RTW_DIAGNOSTIC(controller->setProperty("RTW88BgScanCount", owner->bgScanCount, 64));
     RTW_DIAGNOSTIC(controller->setProperty("RTWAwdlFilterRequested", owner->linuxContext.awdlDiscovery));
     RTW_DIAGNOSTIC(controller->setProperty("RTWAwdlFilterAccepted", owner->linuxContext.awdlDiscoveryApplied));
     RTW_DIAGNOSTIC(controller->setProperty("RTWAwdlActionFrames", owner->awdlObserver.actionFrames, 64));
@@ -736,6 +801,269 @@ void RTWCore88::scanDwellExpired(OSObject *object, IOTimerEventSource *timer)
         owner->sc.sc_ic.ic_state != IEEE80211_S_SCAN)
         return;
     ieee80211_next_scan(&owner->sc.sc_ic.ic_if);
+}
+
+void RTWCore88::sendNullData(bool powerSave)
+{
+    struct ieee80211com *ic = &sc.sc_ic;
+    if (!ic->ic_bss || !(sc.sc_flags & RTW88_FLAG_ENABLED))
+        return;
+    struct ieee80211_frame wh = {};
+    wh.i_fc[0] = IEEE80211_FC0_VERSION_0 | IEEE80211_FC0_TYPE_DATA |
+                 IEEE80211_FC0_SUBTYPE_NODATA;
+    wh.i_fc[1] = IEEE80211_FC1_DIR_TODS |
+                 (powerSave ? IEEE80211_FC1_PWR_MGT : 0);
+    IEEE80211_ADDR_COPY(wh.i_addr1, ic->ic_bss->ni_bssid);
+    IEEE80211_ADDR_COPY(wh.i_addr2, ic->ic_myaddr);
+    IEEE80211_ADDR_COPY(wh.i_addr3, ic->ic_bss->ni_bssid);
+    rtw88LinuxTransmit(&linuxContext, reinterpret_cast<const uint8_t *>(&wh),
+                       sizeof(wh), true, false);
+}
+
+void RTWCore88::sendBgScanProbeReq(uint8_t channel, const uint8_t *ssid,
+                                   uint8_t ssidLen)
+{
+    struct ieee80211com *ic = &sc.sc_ic;
+    if (!(sc.sc_flags & RTW88_FLAG_ENABLED) || ssidLen > IEEE80211_NWID_LEN)
+        return;
+    uint8_t frame[256] = {};
+    auto *wh = reinterpret_cast<struct ieee80211_frame *>(frame);
+    wh->i_fc[0] = IEEE80211_FC0_VERSION_0 | IEEE80211_FC0_TYPE_MGT |
+                  IEEE80211_FC0_SUBTYPE_PROBE_REQ;
+    wh->i_fc[1] = IEEE80211_FC1_DIR_NODS;
+    IEEE80211_ADDR_COPY(wh->i_addr1, etherbroadcastaddr);
+    IEEE80211_ADDR_COPY(wh->i_addr2, ic->ic_myaddr);
+    IEEE80211_ADDR_COPY(wh->i_addr3, etherbroadcastaddr);
+
+    uint8_t *frm = frame + sizeof(*wh);
+    frm = ieee80211_add_ssid(frm,
+                             ssid ? ssid : reinterpret_cast<const u_int8_t *>(""),
+                             ssid ? ssidLen : 0);
+    const struct ieee80211_rateset *rs =
+        &ic->ic_sup_rates[channel <= 14 ? IEEE80211_MODE_11G
+                                        : IEEE80211_MODE_11A];
+    frm = ieee80211_add_rates(frm, rs);
+    if (rs->rs_nrates > IEEE80211_RATE_SIZE)
+        frm = ieee80211_add_xrates(frm, rs);
+    if (channel <= 14) {
+        *frm++ = IEEE80211_ELEMID_DSPARMS;
+        *frm++ = 1;
+        *frm++ = channel;
+    }
+    frm = ieee80211_add_htcaps(frm, ic);
+    if (channel > 14 && (ic->ic_flags & IEEE80211_F_VHTON))
+        frm = ieee80211_add_vhtcaps(frm, ic);
+
+    const size_t length = static_cast<size_t>(frm - frame);
+    rtw88LinuxTransmit(&linuxContext, frame, length, true, false);
+}
+
+void RTWCore88::abortBgScan(bool restoreHome)
+{
+    if (bgScanTimer)
+        bgScanTimer->cancelTimeout();
+    if (!bgScanActive)
+        return;
+    bgScanActive = false;
+    bgScanPhase = BgScanPhase::Idle;
+    bgScanIndex = 0;
+    bgScanChannelCount = 0;
+    bgScanBurstCount = 0;
+    struct ieee80211com *ic = &sc.sc_ic;
+    ic->ic_xflags &= ~IEEE80211_F_TX_MGMT_ONLY;
+    ic->ic_flags &= ~(IEEE80211_F_BGSCAN | IEEE80211_F_DISABLE_BG_AUTO_CONNECT);
+    rtw88LinuxScanEnd(&linuxContext);
+    sc.sc_flags &= ~RTW88_FLAG_SCANNING;
+    if (restoreHome && (sc.sc_flags & RTW88_FLAG_ENABLED) &&
+        ic->ic_state == IEEE80211_S_RUN) {
+        rtw88LinuxRestoreConnectedChannel(&linuxContext, false);
+        sendNullData(false);
+        start(&ic->ic_if);
+    }
+}
+
+void RTWCore88::finishBgScan()
+{
+    if (bgScanTimer)
+        bgScanTimer->cancelTimeout();
+    if (!bgScanActive)
+        return;
+    bgScanActive = false;
+    bgScanPhase = BgScanPhase::Idle;
+    bgScanIndex = 0;
+    bgScanChannelCount = 0;
+    bgScanBurstCount = 0;
+    struct ieee80211com *ic = &sc.sc_ic;
+    rtw88LinuxScanEnd(&linuxContext);
+    rtw88LinuxRestoreConnectedChannel(&linuxContext, false);
+    sc.sc_flags &= ~RTW88_FLAG_SCANNING;
+    ic->ic_xflags &= ~IEEE80211_F_TX_MGMT_ONLY;
+    sendNullData(false);
+    start(&ic->ic_if);
+    struct timeval tv = {};
+    microtime(&tv);
+    lastBgScanCompleteSec = tv.tv_sec;
+    ieee80211_end_scan(&ic->ic_if);
+}
+
+int RTWCore88::bgscanStart(struct ieee80211com *ic)
+{
+    auto *sc = ic ? static_cast<struct rtw88_softc *>(ic->ic_if.if_softc)
+                  : nullptr;
+    if (!sc)
+        return ENXIO;
+    auto *owner = container_of(sc, RTWCore88, sc);
+    if (!(sc->sc_flags & RTW88_FLAG_ENABLED) ||
+        (sc->sc_flags & RTW88_FLAG_SCANNING) ||
+        owner->bgScanActive || !owner->bgScanTimer ||
+        ic->ic_state != IEEE80211_S_RUN ||
+        !ic->ic_bss || !ic->ic_bss->ni_chan ||
+        ic->ic_bss->ni_chan == IEEE80211_CHAN_ANYC)
+        return EBUSY;
+
+#ifdef AIRPORT_WCL
+    const bool wclRequested = ic->ic_wcl_scan_requested;
+#else
+    const bool wclRequested = false;
+#endif
+    if (!wclRequested) {
+        if (owner->associationRunWatchdogTicks < 2)
+            return EBUSY;
+        struct timeval tv = {};
+        microtime(&tv);
+        if (owner->lastBgScanCompleteSec > 0 &&
+            tv.tv_sec >= owner->lastBgScanCompleteSec &&
+            (tv.tv_sec - owner->lastBgScanCompleteSec) < 10 &&
+            ic->ic_nnodes > 1)
+            return EBUSY;
+    }
+
+    const uint16_t homeChan = ieee80211_chan2ieee(ic, ic->ic_bss->ni_chan);
+    uint8_t count = 0;
+    auto channelAllowed = [ic](unsigned chan) -> bool {
+        if (chan == 0 || chan > IEEE80211_CHAN_MAX ||
+            ic->ic_channels[chan].ic_flags == 0)
+            return false;
+#ifdef AIRPORT_WCL
+        if (ic->ic_wcl_scan_requested && ic->ic_wcl_scan_restricted) {
+            if (chan >= sizeof(ic->ic_wcl_scan_channels) * 8 ||
+                !isset(ic->ic_wcl_scan_channels, chan))
+                return false;
+        }
+#endif
+        return true;
+    };
+
+    if (homeChan <= IEEE80211_CHAN_MAX && channelAllowed(homeChan))
+        owner->bgScanChannels[count++] = static_cast<uint8_t>(homeChan);
+    for (unsigned chan = 1;
+         chan <= IEEE80211_CHAN_MAX && count < nitems(owner->bgScanChannels);
+         ++chan) {
+        if (chan == homeChan || !channelAllowed(chan))
+            continue;
+        owner->bgScanChannels[count++] = static_cast<uint8_t>(chan);
+    }
+    if (count == 0)
+        return EINVAL;
+
+    owner->bgScanChannelCount = count;
+    owner->bgScanIndex = 0;
+    owner->bgScanBurstCount = 0;
+    owner->bgScanActive = true;
+    __sync_fetch_and_add(&owner->bgScanCount, 1);
+
+    rtw88LinuxScanBegin(&owner->linuxContext);
+    sc->sc_flags |= RTW88_FLAG_SCANNING;
+    /* Keep the live connected channel width and !RTW_FLAG_SCANNING while still
+     * on the home channel, while keeping beacon/probe RX open. */
+    rtw88LinuxRestoreConnectedChannel(&owner->linuxContext, true);
+
+#ifdef AIRPORT_WCL
+    const bool activeProbe = !ic->ic_wcl_scan_requested || ic->ic_wcl_scan_active;
+#else
+    const bool activeProbe = true;
+#endif
+    if (owner->bgScanChannels[0] == homeChan) {
+        owner->bgScanIndex = 1;
+        __sync_fetch_and_add(&owner->scanChannelCount, 1);
+        if (activeProbe &&
+            (ic->ic_channels[homeChan].ic_flags & IEEE80211_CHAN_PASSIVE) == 0) {
+            owner->sendBgScanProbeReq(static_cast<uint8_t>(homeChan));
+#ifdef AIRPORT_WCL
+            if (ic->ic_wcl_scan_requested && ic->ic_wcl_scan_ssid_length > 0)
+                owner->sendBgScanProbeReq(static_cast<uint8_t>(homeChan),
+                                          ic->ic_wcl_scan_ssid,
+                                          ic->ic_wcl_scan_ssid_length);
+#endif
+        }
+        owner->bgScanPhase = BgScanPhase::EnterPS;
+        owner->bgScanTimer->setTimeoutMS(35);
+    } else {
+        owner->bgScanPhase = BgScanPhase::EnterPS;
+        owner->bgScanTimer->setTimeoutMS(1);
+    }
+    return 0;
+}
+
+void RTWCore88::bgScanTimerExpired(OSObject *object, IOTimerEventSource *timer)
+{
+    auto *owner = OSDynamicCast(RTWCore88, object);
+    if (!owner || timer != owner->bgScanTimer || !owner->bgScanActive)
+        return;
+    struct ieee80211com *ic = &owner->sc.sc_ic;
+    if (!(owner->sc.sc_flags & RTW88_FLAG_ENABLED) ||
+        ic->ic_state != IEEE80211_S_RUN ||
+        !(ic->ic_flags & IEEE80211_F_BGSCAN)) {
+        owner->abortBgScan(true);
+        return;
+    }
+
+    if (owner->bgScanIndex >= owner->bgScanChannelCount) {
+        owner->finishBgScan();
+        return;
+    }
+
+    if (owner->bgScanPhase == BgScanPhase::EnterPS) {
+        ic->ic_xflags |= IEEE80211_F_TX_MGMT_ONLY;
+        owner->sendNullData(true);
+        owner->bgScanBurstCount = 0;
+        owner->bgScanPhase = BgScanPhase::OffChannel;
+        owner->bgScanTimer->setTimeoutMS(6);
+        return;
+    }
+
+    if (owner->bgScanBurstCount >= 2) {
+        rtw88LinuxRestoreConnectedChannel(&owner->linuxContext, true);
+        ic->ic_xflags &= ~IEEE80211_F_TX_MGMT_ONLY;
+        owner->sendNullData(false);
+        start(&ic->ic_if);
+        owner->bgScanPhase = BgScanPhase::EnterPS;
+        owner->bgScanTimer->setTimeoutMS(90);
+        return;
+    }
+
+    const uint8_t chan = owner->bgScanChannels[owner->bgScanIndex++];
+    __sync_fetch_and_add(&owner->scanChannelCount, 1);
+    if (!rtw88LinuxSetChannel(&owner->linuxContext, chan)) {
+        owner->finishBgScan();
+        return;
+    }
+#ifdef AIRPORT_WCL
+    const bool activeProbe = !ic->ic_wcl_scan_requested || ic->ic_wcl_scan_active;
+#else
+    const bool activeProbe = true;
+#endif
+    if (activeProbe &&
+        (ic->ic_channels[chan].ic_flags & IEEE80211_CHAN_PASSIVE) == 0) {
+        owner->sendBgScanProbeReq(chan);
+#ifdef AIRPORT_WCL
+        if (ic->ic_wcl_scan_requested && ic->ic_wcl_scan_ssid_length > 0)
+            owner->sendBgScanProbeReq(chan, ic->ic_wcl_scan_ssid,
+                                      ic->ic_wcl_scan_ssid_length);
+#endif
+    }
+    ++owner->bgScanBurstCount;
+    owner->bgScanTimer->setTimeoutMS(40);
 }
 
 void RTWCore88::associationRecoveryExpired(OSObject *object,
@@ -1040,6 +1368,9 @@ int RTWCore88::newstate(struct ieee80211com *ic,
         state != IEEE80211_S_INIT &&
         owner->associationRunWatchdogTicks < 5 &&
         !owner->associationRecoveryAttempted;
+
+    if (owner->bgScanActive)
+        owner->abortBgScan(false);
 
     if (previous == IEEE80211_S_RUN && state != IEEE80211_S_RUN) {
         rtw88LinuxDisassociate(&owner->linuxContext);
