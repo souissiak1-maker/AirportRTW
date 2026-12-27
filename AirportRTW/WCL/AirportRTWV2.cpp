@@ -154,7 +154,13 @@ bool AirportRTW::init(OSDictionary *properties)
     setProperty("RTWAwdlEnabled",nativeAwdlEnabled_);
 #endif
     awdlSyncEnable = true;
+#ifdef AIRPORT_WCL
     power_state = 0;
+#else
+    power_state = 1;
+#endif
+    pmPowerState = kPowerStateOn;
+    pmRequestedPowerState = kPowerStateOn;
     memset(geo_location_cc, 0, sizeof(geo_location_cc));
     return ret;
 }
@@ -1198,20 +1204,21 @@ setPOWER(OSObject *object,
         return kIOReturnError;
     RTW_LOG("itlwm: setPOWER: num_radios[%d]  power_state(0:%u  1:%u  2:%u  3:%u)\n", pd->num_radios, pd->power_state[0], pd->power_state[1], pd->power_state[2], pd->power_state[3]);
     if (pd->num_radios > 0) {
+        uint8_t newPower = pd->power_state[0] ? 1 : 0;
         bool isRunning = (fHalService->get80211Controller()->ic_ac.ac_if.if_flags & IFF_RUNNING) != 0;
-        if (pd->power_state[0] == 0) {
+        power_state = newPower;
+        if (newPower == 0) {
             fHalService->get80211Controller()->ic_wcl_mac_reconfig = false;
-            changePowerStateToPriv(kPowerStateOff);
             if (fHalService->get80211Controller()->ic_ac.ac_if.if_flags & (IFF_UP | IFF_RUNNING)) {
                 net80211_ifstats(fHalService->get80211Controller());
                 disableAdapter(bsdInterface);
             }
+            setLinkStatus(kIONetworkLinkValid);
         } else {
             changePowerStateToPriv(kPowerStateOn);
-            if (!isRunning)
+            if (!isRunning && pmPowerState == kPowerStateOn)
                 enableAdapter(bsdInterface);
         }
-        power_state = (pd->power_state[0]);
     }
 
     return kIOReturnSuccess;
@@ -1220,19 +1227,31 @@ setPOWER(OSObject *object,
         return kIOReturnError;
     RTW_LOG("itlwm: setPOWER: num_radios[%d]  power_state(0:%u  1:%u  2:%u  3:%u)\n", pd->num_radios, pd->power_state[0], pd->power_state[1], pd->power_state[2], pd->power_state[3]);
     if (pd->num_radios > 0) {
-        bool isRunning = (fHalService->get80211Controller()->ic_ac.ac_if.if_flags & (IFF_UP | IFF_RUNNING)) != 0;
-        if (pd->power_state[0] == 0) {
-            changePowerStateToPriv(1);
-            if (isRunning) {
-                net80211_ifstats(fHalService->get80211Controller());
+        uint8_t newPower = pd->power_state[0] ? 1 : 0;
+        uint8_t prevPower = power_state;
+        struct ieee80211com *ic = fHalService->get80211Controller();
+        bool isRunning = (ic->ic_ac.ac_if.if_flags & IFF_RUNNING) != 0;
+        power_state = newPower;
+        if (newPower == 0) {
+            if (scanSource)
+                scanSource->cancelTimeout();
+            disassocIsVoluntary = true;
+            ieee80211_del_ess(ic, nullptr, 0, 1);
+            ieee80211_deselect_ess(ic);
+            ic->ic_flags &= ~IEEE80211_F_DESBSSID;
+            memset(ic->ic_des_bssid, 0, IEEE80211_ADDR_LEN);
+            if (ic->ic_ac.ac_if.if_flags & (IFF_UP | IFF_RUNNING)) {
+                net80211_ifstats(ic);
                 disableAdapter(bsdInterface);
             }
+            setLinkStatus(kIONetworkLinkValid);
         } else {
-            changePowerStateToPriv(2);
-            if (!isRunning)
+            changePowerStateToPriv(kPowerStateOn);
+            if (!isRunning && pmPowerState == kPowerStateOn)
                 enableAdapter(bsdInterface);
         }
-        power_state = (pd->power_state[0]);
+        if (prevPower != newPower && fNetIf)
+            fNetIf->postMessage(APPLE80211_M_POWER_CHANGED, NULL, 0, false);
     }
 
     return kIOReturnSuccess;
@@ -1320,15 +1339,6 @@ bool AirportRTW::initPCIPowerManagment(IOPCIDevice *provider)
 {
     UInt16 reg16;
 
-    reg16 = provider->configRead16(kIOPCIConfigCommand);
-
-    reg16 |= ( kIOPCICommandBusMaster       |
-               kIOPCICommandMemorySpace     |
-               kIOPCICommandMemWrInvalidate );
-
-    reg16 &= ~kIOPCICommandIOSpace;  // disable I/O space
-
-    provider->configWrite16( kIOPCIConfigCommand, reg16 );
     provider->findPCICapability(kIOPCIPowerManagementCapability,
                                 &pmPCICapPtr);
     if (pmPCICapPtr) {
@@ -1338,6 +1348,17 @@ bool AirportRTW::initPCIPowerManagment(IOPCIDevice *provider)
         provider->configWrite16((pmPCICapPtr + 4), 0x8000 );
         IOSleep(10);
     }
+
+    reg16 = provider->configRead16(kIOPCIConfigCommand);
+
+    reg16 |= ( kIOPCICommandBusMaster       |
+               kIOPCICommandMemorySpace     |
+               kIOPCICommandMemWrInvalidate );
+
+    reg16 &= ~kIOPCICommandIOSpace;  // disable I/O space
+
+    provider->configWrite16( kIOPCIConfigCommand, reg16 );
+    provider->configWrite8(0x41, 0);
     return true;
 }
 
@@ -1350,10 +1371,14 @@ static IOPMPowerState powerStateArray[kPowerStateCount] =
 void AirportRTW::unregistPM()
 {
     if (powerOffThreadCall) {
+        if (thread_call_cancel(powerOffThreadCall))
+            release();
         thread_call_free(powerOffThreadCall);
         powerOffThreadCall = NULL;
     }
     if (powerOnThreadCall) {
+        if (thread_call_cancel(powerOnThreadCall))
+            release();
         thread_call_free(powerOnThreadCall);
         powerOnThreadCall = NULL;
     }
@@ -1362,24 +1387,34 @@ void AirportRTW::unregistPM()
 IOReturn AirportRTW::setPowerState(unsigned long powerStateOrdinal, IOService *policyMaker)
 {
     IOReturn result = IOPMAckImplied;
+    if (policyMaker)
+        pmPolicyMaker = policyMaker;
+    const UInt32 prevRequested = pmRequestedPowerState;
+    pmRequestedPowerState = (UInt32)powerStateOrdinal;
 
-    if (pmPowerState == powerStateOrdinal)
-        return result;
     switch (powerStateOrdinal) {
         case kPowerStateOff:
+            if (powerOnThreadCall && thread_call_cancel(powerOnThreadCall))
+                release();
+            if (pmPowerState == kPowerStateOff && prevRequested == kPowerStateOff)
+                return result;
             if (powerOffThreadCall) {
                 retain();
                 if (thread_call_enter(powerOffThreadCall))
                     release();
-                result = 5000000;
+                result = 10000000;
             }
             break;
         case kPowerStateOn:
+            if (powerOffThreadCall && thread_call_cancel(powerOffThreadCall))
+                release();
+            if (pmPowerState == kPowerStateOn && prevRequested == kPowerStateOn)
+                return result;
             if (powerOnThreadCall) {
                 retain();
                 if (thread_call_enter(powerOnThreadCall))
                     release();
-                result = 5000000;
+                result = 10000000;
             }
             break;
 
@@ -1395,40 +1430,36 @@ IOReturn AirportRTW::setWakeOnMagicPacket(bool active)
     return kIOReturnSuccess;
 }
 
+static IOReturn handleSetPowerStateOffGated(OSObject *owner, void *, void *, void *, void *)
+{
+    AirportRTW *self = (AirportRTW *)owner;
+    self->setPowerStateOff();
+    self->release();
+    return kIOReturnSuccess;
+}
+
 static void handleSetPowerStateOff(thread_call_param_t param0,
                              thread_call_param_t param1)
 {
+    (void)param1;
     AirportRTW *self = (AirportRTW *)param0;
+    self->getCommandGate()->runAction(handleSetPowerStateOffGated);
+}
 
-    if (param1 == 0)
-    {
-        self->getCommandGate()->runAction((IOCommandGate::Action)
-                                           handleSetPowerStateOff,
-                                           (void *) 1);
-    }
-    else
-    {
-        self->setPowerStateOff();
-        self->release();
-    }
+static IOReturn handleSetPowerStateOnGated(OSObject *owner, void *, void *, void *, void *)
+{
+    AirportRTW *self = (AirportRTW *)owner;
+    self->setPowerStateOn();
+    self->release();
+    return kIOReturnSuccess;
 }
 
 static void handleSetPowerStateOn(thread_call_param_t param0,
                             thread_call_param_t param1)
 {
+    (void)param1;
     AirportRTW *self = (AirportRTW *) param0;
-
-    if (param1 == 0)
-    {
-        self->getCommandGate()->runAction((IOCommandGate::Action)
-                                           handleSetPowerStateOn,
-                                           (void *) 1);
-    }
-    else
-    {
-        self->setPowerStateOn();
-        self->release();
-    }
+    self->getCommandGate()->runAction(handleSetPowerStateOnGated);
 }
 
 IOReturn AirportRTW::registerWithPolicyMaker(IOService *policyMaker)
@@ -1436,6 +1467,7 @@ IOReturn AirportRTW::registerWithPolicyMaker(IOService *policyMaker)
     IOReturn ret;
 
     pmPowerState = kPowerStateOn;
+    pmRequestedPowerState = kPowerStateOn;
     pmPolicyMaker = policyMaker;
 
     powerOffThreadCall = thread_call_allocate(
@@ -1453,26 +1485,57 @@ IOReturn AirportRTW::registerWithPolicyMaker(IOService *policyMaker)
 void AirportRTW::setPowerStateOff()
 {
     XYLog("%s\n", __FUNCTION__);
+    if (pmRequestedPowerState != kPowerStateOff) {
+        if (pmPolicyMaker)
+            pmPolicyMaker->acknowledgeSetPowerState();
+        return;
+    }
     pmPowerState = kPowerStateOff;
+    if (scanSource)
+        scanSource->cancelTimeout();
+    disassocIsVoluntary = false;
+#ifdef AIRPORT_WCL
     disableAdapter(bsdInterface);
-    pmPolicyMaker->acknowledgeSetPowerState();
+#else
+    if (fHalService) {
+        struct ieee80211com *ic = fHalService->get80211Controller();
+        ieee80211_del_ess(ic, nullptr, 0, 1);
+        ieee80211_deselect_ess(ic);
+        ic->ic_flags &= ~IEEE80211_F_DESBSSID;
+        memset(ic->ic_des_bssid, 0, IEEE80211_ADDR_LEN);
+        ic->ic_assoc_status = APPLE80211_STATUS_UNAVAILABLE;
+        ic->ic_deauth_reason = APPLE80211_REASON_ASSOC_LEAVING;
+        ic->ic_mgt_timer = 0;
+        ic->ic_preserve_scan_cache = 1;
+        disableAdapter(bsdInterface);
+        ic->ic_preserve_scan_cache = 0;
+    }
+#endif
+    setLinkStatus(kIONetworkLinkValid);
+    if (pmPolicyMaker)
+        pmPolicyMaker->acknowledgeSetPowerState();
 }
 
 void AirportRTW::setPowerStateOn()
 {
     XYLog("%s\n", __FUNCTION__);
+    if (pmRequestedPowerState != kPowerStateOn) {
+        if (pmPolicyMaker)
+            pmPolicyMaker->acknowledgeSetPowerState();
+        return;
+    }
     pmPowerState = kPowerStateOn;
     if (pciNub) {
+        initPCIPowerManagment(pciNub);
         pciNub->setBusMasterEnable(true);
         pciNub->setMemoryEnable(true);
-        pciNub->configWrite8(0x41, 0);
-        initPCIPowerManagment(pciNub);
     }
     if (power_state && fHalService &&
         !(fHalService->get80211Controller()->ic_ac.ac_if.if_flags & IFF_RUNNING)) {
         enableAdapter(bsdInterface);
     }
-    pmPolicyMaker->acknowledgeSetPowerState();
+    if (pmPolicyMaker)
+        pmPolicyMaker->acknowledgeSetPowerState();
 }
 
 #if defined(AIRPORT_WCL) && __IO80211_TARGET == __MAC_26_0 && (RTW_DIAGNOSTICS || RTW_AWDL_STARTUP_PROBE)

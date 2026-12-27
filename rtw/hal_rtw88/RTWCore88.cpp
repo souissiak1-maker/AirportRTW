@@ -130,8 +130,6 @@ bool RTWCore88::attach(IOPCIDevice *device)
     RTW_DIAGNOSTIC(device->setProperty("RTWHALStage", "net80211 attach"));
     if (!attachNet80211())
         goto fail_linux;
-    RTW_DIAGNOSTIC(device->setProperty("RTWHALStage", "interrupt enable"));
-    transport->enableInterrupts();
     RTW_DIAGNOSTIC(getController()->setProperty("RTW88SoftwareCCMP", kOSBooleanFalse));
     sc.sc_flags |= RTW88_FLAG_ATTACHED;
     RTW_LOG("AirportRTW: attach complete\n");
@@ -221,6 +219,10 @@ IOReturn RTWCore88::enable(IONetworkInterface *interface)
         return kIOReturnNotReady;
     if (sc.sc_flags & RTW88_FLAG_ENABLED)
         return kIOReturnSuccess;
+    if (pciDevice) {
+        pciDevice->setMemoryEnable(true);
+        pciDevice->setBusMasterEnable(true);
+    }
     CountryChangeNotification countryUpdate(this, &sc.sc_ic);
     if (!rtw88LinuxSetMacAddress(&linuxContext, sc.sc_ic.ic_myaddr))
         return kIOReturnBadArgument;
@@ -228,7 +230,18 @@ IOReturn RTWCore88::enable(IONetworkInterface *interface)
     if (sc.sc_ic.ic_event_handler)
         sc.sc_ic.ic_event_handler(&sc.sc_ic, IEEE80211_EVT_DRIVER_RESET_BEGIN, nullptr);
 #endif
-    if (!rtw88LinuxPowerUp(&linuxContext)) {
+    if (transport)
+        transport->enableInterrupts();
+    bool powered = rtw88LinuxPowerUp(&linuxContext);
+    if (!powered && pciDevice) {
+        IOSleep(25);
+        pciDevice->setMemoryEnable(true);
+        pciDevice->setBusMasterEnable(true);
+        powered = rtw88LinuxPowerUp(&linuxContext);
+    }
+    if (!powered) {
+        if (transport)
+            transport->disableInterrupts();
 #ifdef AIRPORT_WCL
         if (sc.sc_ic.ic_event_handler)
             sc.sc_ic.ic_event_handler(&sc.sc_ic, IEEE80211_EVT_DRIVER_STOPPED, nullptr);
@@ -275,6 +288,8 @@ IOReturn RTWCore88::disable(IONetworkInterface *interface)
     if (sc.sc_ic.ic_state != IEEE80211_S_INIT)
         ieee80211_new_state(&sc.sc_ic, IEEE80211_S_INIT, -1);
     rtw88LinuxPowerDown(&linuxContext);
+    if (transport)
+        transport->disableInterrupts();
     sc.sc_ic.ic_if.if_flags &= ~(IFF_UP | IFF_RUNNING);
     sc.sc_sta = nullptr;
     sc.sc_flags &= ~(RTW88_FLAG_ENABLED | RTW88_FLAG_SCANNING |
@@ -1523,7 +1538,7 @@ int RTWCore88::newstate(struct ieee80211com *ic,
         (node->ni_flags & IEEE80211_NODE_QOS))
         ieee80211_node_trigger_addba_req(node, EDCA_AC_BE);
     if (state == IEEE80211_S_SCAN && owner->scanDwellTimer)
-        owner->scanDwellTimer->setTimeoutMS(120);
+        owner->scanDwellTimer->setTimeoutMS(90);
     return 0;
 }
 

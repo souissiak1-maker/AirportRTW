@@ -247,6 +247,7 @@ public:
     thread_call_t powerOnThreadCall;
     thread_call_t powerOffThreadCall;
     UInt32 pmPowerState;
+    volatile UInt32 pmRequestedPowerState {kPowerStateOn};
     IOService *pmPolicyMaker;
     UInt8 pmPCICapPtr;
     bool magicPacketEnabled;

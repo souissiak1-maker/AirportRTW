@@ -998,9 +998,12 @@ setSCAN_REQ(struct apple80211_scan_data *sd)
     if (instance)
         instance->fScanPending = true;
     if (scanSource) {
+        const bool initialSweepActive =
+            ic->ic_state == IEEE80211_S_SCAN &&
+            ((ic->ic_flags & IEEE80211_F_ASCAN) != 0 || ic->ic_nnodes == 0) &&
+            ic->ic_scan_count == 0;
         const UInt32 delayMS =
-            ((ic->ic_flags & IEEE80211_F_BGSCAN) ||
-             (ic->ic_state == IEEE80211_S_SCAN && ic->ic_nnodes == 0))
+            ((ic->ic_flags & IEEE80211_F_BGSCAN) || initialSweepActive)
             ? 8000 : scanDoneDelayMS;
         scanSource->setTimeoutMS(delayMS);
         scanSource->enable();
