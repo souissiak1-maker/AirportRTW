@@ -7,17 +7,6 @@
 	objects = {
 
 /* Begin PBXAggregateTarget section */
-		5066D63825287F7900EE6F38 /* fw_gen */ = {
-			isa = PBXAggregateTarget;
-			buildConfigurationList = 5066D63B25287F7900EE6F38 /* Build configuration list for PBXAggregateTarget "fw_gen" */;
-			buildPhases = (
-				5066D63C25287F8E00EE6F38 /* Generate Firmware */,
-			);
-			dependencies = (
-			);
-			name = fw_gen;
-			productName = fw;
-		};
 /* End PBXAggregateTarget section */
 
 /* Begin PBXBuildFile section */
@@ -76,7 +65,6 @@
 		35CBE66F251CB89700435CBC /* apple80211_wps.h in Headers */ = {isa = PBXBuildFile; fileRef = F89B6BC325021DEC000F77FF /* apple80211_wps.h */; };
 		35CBE671251CB89700435CBC /* _mbuf.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F8D257732495A33500872E4F /* _mbuf.cpp */; };
 		35CBE672251CB89700435CBC /* _task.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F8F9EDE0240B7415009CB8E7 /* _task.cpp */; };
-		35CBE673251CB89700435CBC /* FwBinary.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5076FA7F24CC71E40011B2BB /* FwBinary.cpp */; };
 		35CBE675251CB89700435CBC /* ieee80211_proto.c in Sources */ = {isa = PBXBuildFile; fileRef = F8C2EC2F24080319007A9422 /* ieee80211_proto.c */; };
 		35CBE676251CB89700435CBC /* AirportRTWInterface.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F8CA44A125091AF60036119A /* AirportRTWInterface.cpp */; };
 		35CBE677251CB89700435CBC /* _string.c in Sources */ = {isa = PBXBuildFile; fileRef = F8C2EC3024080319007A9422 /* _string.c */; };
@@ -135,7 +123,6 @@
 		35CBE6D9251CB8BF00435CBC /* apple80211_wps.h in Headers */ = {isa = PBXBuildFile; fileRef = F89B6BC325021DEC000F77FF /* apple80211_wps.h */; };
 		35CBE6DB251CB8BF00435CBC /* _mbuf.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F8D257732495A33500872E4F /* _mbuf.cpp */; };
 		35CBE6DC251CB8BF00435CBC /* _task.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F8F9EDE0240B7415009CB8E7 /* _task.cpp */; };
-		35CBE6DD251CB8BF00435CBC /* FwBinary.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5076FA7F24CC71E40011B2BB /* FwBinary.cpp */; };
 		35CBE6DF251CB8BF00435CBC /* ieee80211_proto.c in Sources */ = {isa = PBXBuildFile; fileRef = F8C2EC2F24080319007A9422 /* ieee80211_proto.c */; };
 		35CBE6E0251CB8BF00435CBC /* AirportRTWInterface.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F8CA44A125091AF60036119A /* AirportRTWInterface.cpp */; };
 		35CBE6E1251CB8BF00435CBC /* _string.c in Sources */ = {isa = PBXBuildFile; fileRef = F8C2EC3024080319007A9422 /* _string.c */; };
@@ -194,7 +181,6 @@
 		35CBE744251CB8CA00435CBC /* apple80211_wps.h in Headers */ = {isa = PBXBuildFile; fileRef = F89B6BC325021DEC000F77FF /* apple80211_wps.h */; };
 		35CBE746251CB8CA00435CBC /* _mbuf.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F8D257732495A33500872E4F /* _mbuf.cpp */; };
 		35CBE747251CB8CA00435CBC /* _task.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F8F9EDE0240B7415009CB8E7 /* _task.cpp */; };
-		35CBE748251CB8CA00435CBC /* FwBinary.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5076FA7F24CC71E40011B2BB /* FwBinary.cpp */; };
 		35CBE74A251CB8CA00435CBC /* ieee80211_proto.c in Sources */ = {isa = PBXBuildFile; fileRef = F8C2EC2F24080319007A9422 /* ieee80211_proto.c */; };
 		35CBE74B251CB8CA00435CBC /* AirportRTWInterface.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F8CA44A125091AF60036119A /* AirportRTWInterface.cpp */; };
 		35CBE74C251CB8CA00435CBC /* _string.c in Sources */ = {isa = PBXBuildFile; fileRef = F8C2EC3024080319007A9422 /* _string.c */; };
@@ -265,7 +251,6 @@
 		A5FA2AE928A797B200847103 /* _ifq.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A5FA2AE328A797B200847103 /* _ifq.cpp */; };
 		A5FA2AEA28A797B200847103 /* _ifq.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A5FA2AE328A797B200847103 /* _ifq.cpp */; };
 		F800DD9B24FBEBF000789320 /* ItlDriverController.hpp in Headers */ = {isa = PBXBuildFile; fileRef = F800DD9A24FBEBF000789320 /* ItlDriverController.hpp */; };
-		F8294FE424FCBF5100239253 /* FwBinary.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5076FA7F24CC71E40011B2BB /* FwBinary.cpp */; };
 		F84AD8862A497DB200DC8DED /* IO80211WorkQueue.h in Headers */ = {isa = PBXBuildFile; fileRef = F84AD87A2A497DB200DC8DED /* IO80211WorkQueue.h */; };
 		F84AD8872A497DB200DC8DED /* IO80211WorkQueue.h in Headers */ = {isa = PBXBuildFile; fileRef = F84AD87A2A497DB200DC8DED /* IO80211WorkQueue.h */; };
 		F84AD8882A497DB200DC8DED /* IO80211WorkQueue.h in Headers */ = {isa = PBXBuildFile; fileRef = F84AD87A2A497DB200DC8DED /* IO80211WorkQueue.h */; };
@@ -371,7 +356,6 @@
 		F897ECCB266EFF93005EE8F7 /* _mbuf.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F8D257732495A33500872E4F /* _mbuf.cpp */; };
 		F897ECCC266EFF93005EE8F7 /* ieee80211_ra.c in Sources */ = {isa = PBXBuildFile; fileRef = F8C594D125FD935B0007D19C /* ieee80211_ra.c */; };
 		F897ECCD266EFF93005EE8F7 /* _task.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F8F9EDE0240B7415009CB8E7 /* _task.cpp */; };
-		F897ECCE266EFF93005EE8F7 /* FwBinary.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5076FA7F24CC71E40011B2BB /* FwBinary.cpp */; };
 		F897ECD0266EFF93005EE8F7 /* ieee80211_proto.c in Sources */ = {isa = PBXBuildFile; fileRef = F8C2EC2F24080319007A9422 /* ieee80211_proto.c */; };
 		F897ECD1266EFF93005EE8F7 /* AirportRTWInterface.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F8CA44A125091AF60036119A /* AirportRTWInterface.cpp */; };
 		F897ECD2266EFF93005EE8F7 /* _string.c in Sources */ = {isa = PBXBuildFile; fileRef = F8C2EC3024080319007A9422 /* _string.c */; };
@@ -433,7 +417,6 @@
 		F89B6BDF25022FB5000F77FF /* AirportVirtualIOCTL.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F89B6BDE25022FB5000F77FF /* AirportVirtualIOCTL.cpp */; };
 		F89B6BE125022FC7000F77FF /* AirportAWDL.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F89B6BE025022FC7000F77FF /* AirportAWDL.cpp */; };
 		F89B6BF12502316A000F77FF /* ItlHalService.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F8D364F624F93AFD0029340B /* ItlHalService.cpp */; };
-		F89B6BF3250231E3000F77FF /* FwBinary.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5076FA7F24CC71E40011B2BB /* FwBinary.cpp */; };
 		F89B6BF5250231E3000F77FF /* ieee80211_proto.c in Sources */ = {isa = PBXBuildFile; fileRef = F8C2EC2F24080319007A9422 /* ieee80211_proto.c */; };
 		F89B6BF6250231E3000F77FF /* _string.c in Sources */ = {isa = PBXBuildFile; fileRef = F8C2EC3024080319007A9422 /* _string.c */; };
 		F89B6BF7250231E3000F77FF /* ieee80211_ioctl.c in Sources */ = {isa = PBXBuildFile; fileRef = F8C2EC3224080319007A9422 /* ieee80211_ioctl.c */; };
@@ -515,7 +498,6 @@
 		F8AE650A285471560085B4CF /* _mbuf.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F8D257732495A33500872E4F /* _mbuf.cpp */; };
 		F8AE650B285471560085B4CF /* ieee80211_ra.c in Sources */ = {isa = PBXBuildFile; fileRef = F8C594D125FD935B0007D19C /* ieee80211_ra.c */; };
 		F8AE650C285471560085B4CF /* _task.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F8F9EDE0240B7415009CB8E7 /* _task.cpp */; };
-		F8AE650D285471560085B4CF /* FwBinary.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5076FA7F24CC71E40011B2BB /* FwBinary.cpp */; };
 		F8AE650F285471560085B4CF /* ieee80211_proto.c in Sources */ = {isa = PBXBuildFile; fileRef = F8C2EC2F24080319007A9422 /* ieee80211_proto.c */; };
 		F8AE6510285471560085B4CF /* AirportRTWInterface.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F8CA44A125091AF60036119A /* AirportRTWInterface.cpp */; };
 		F8AE6511285471560085B4CF /* _string.c in Sources */ = {isa = PBXBuildFile; fileRef = F8C2EC3024080319007A9422 /* _string.c */; };
@@ -586,7 +568,6 @@
 		F8B210BC2A2EC2680043ECBD /* _mbuf.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F8D257732495A33500872E4F /* _mbuf.cpp */; };
 		F8B210BD2A2EC2680043ECBD /* ieee80211_ra.c in Sources */ = {isa = PBXBuildFile; fileRef = F8C594D125FD935B0007D19C /* ieee80211_ra.c */; };
 		F8B210BE2A2EC2680043ECBD /* _task.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F8F9EDE0240B7415009CB8E7 /* _task.cpp */; };
-		F8B210BF2A2EC2680043ECBD /* FwBinary.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5076FA7F24CC71E40011B2BB /* FwBinary.cpp */; };
 		F8B210C02A2EC2680043ECBD /* ieee80211_proto.c in Sources */ = {isa = PBXBuildFile; fileRef = F8C2EC2F24080319007A9422 /* ieee80211_proto.c */; };
 		F8B210C22A2EC2680043ECBD /* _string.c in Sources */ = {isa = PBXBuildFile; fileRef = F8C2EC3024080319007A9422 /* _string.c */; };
 		F8B210C32A2EC2680043ECBD /* ieee80211_ioctl.c in Sources */ = {isa = PBXBuildFile; fileRef = F8C2EC3224080319007A9422 /* ieee80211_ioctl.c */; };
@@ -732,7 +713,6 @@
 		F8D94CA72B9ABFE20081A3C4 /* _mbuf.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F8D257732495A33500872E4F /* _mbuf.cpp */; };
 		F8D94CA82B9ABFE20081A3C4 /* ieee80211_ra.c in Sources */ = {isa = PBXBuildFile; fileRef = F8C594D125FD935B0007D19C /* ieee80211_ra.c */; };
 		F8D94CA92B9ABFE20081A3C4 /* _task.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F8F9EDE0240B7415009CB8E7 /* _task.cpp */; };
-		F8D94CAA2B9ABFE20081A3C4 /* FwBinary.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5076FA7F24CC71E40011B2BB /* FwBinary.cpp */; };
 		F8D94CAB2B9ABFE20081A3C4 /* ieee80211_proto.c in Sources */ = {isa = PBXBuildFile; fileRef = F8C2EC2F24080319007A9422 /* ieee80211_proto.c */; };
 		F8D94CAC2B9ABFE20081A3C4 /* _string.c in Sources */ = {isa = PBXBuildFile; fileRef = F8C2EC3024080319007A9422 /* _string.c */; };
 		F8D94CAD2B9ABFE20081A3C4 /* ieee80211_ioctl.c in Sources */ = {isa = PBXBuildFile; fileRef = F8C2EC3224080319007A9422 /* ieee80211_ioctl.c */; };
@@ -1217,69 +1197,6 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		5066D63D252880A700EE6F38 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 024A07A323FCBC3C009FBA6C /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 5066D63825287F7900EE6F38;
-			remoteInfo = fw_gen;
-		};
-		5066D63F252880AD00EE6F38 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 024A07A323FCBC3C009FBA6C /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 5066D63825287F7900EE6F38;
-			remoteInfo = fw_gen;
-		};
-		5066D6412528814000EE6F38 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 024A07A323FCBC3C009FBA6C /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 5066D63825287F7900EE6F38;
-			remoteInfo = fw_gen;
-		};
-		5066D6432528814400EE6F38 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 024A07A323FCBC3C009FBA6C /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 5066D63825287F7900EE6F38;
-			remoteInfo = fw_gen;
-		};
-		5066D6452528814900EE6F38 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 024A07A323FCBC3C009FBA6C /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 5066D63825287F7900EE6F38;
-			remoteInfo = fw_gen;
-		};
-		F897ECB8266EFF93005EE8F7 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 024A07A323FCBC3C009FBA6C /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 5066D63825287F7900EE6F38;
-			remoteInfo = fw_gen;
-		};
-		F8AE64F7285471560085B4CF /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 024A07A323FCBC3C009FBA6C /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 5066D63825287F7900EE6F38;
-			remoteInfo = fw_gen;
-		};
-		F8B210A92A2EC2680043ECBD /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 024A07A323FCBC3C009FBA6C /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 5066D63825287F7900EE6F38;
-			remoteInfo = fw_gen;
-		};
-		F8D94C822B9ABFE20081A3C4 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 024A07A323FCBC3C009FBA6C /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 5066D63825287F7900EE6F38;
-			remoteInfo = fw_gen;
-		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
@@ -1333,35 +1250,16 @@
 		024A07F323FCBC6C009FBA6C /* rmd160.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = rmd160.c; sourceTree = "<group>"; };
 		024A07F423FCBC6C009FBA6C /* idgen.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = idgen.c; sourceTree = "<group>"; };
 		024A082123FCBC6C009FBA6C /* compat.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = compat.h; sourceTree = "<group>"; };
-		17FD7F38255E4EB200611406 /* iwn-6005 */ = {isa = PBXFileReference; lastKnownFileType = text; path = "iwn-6005"; sourceTree = "<group>"; };
-		17FD7F39255E4EB200611406 /* iwn-135 */ = {isa = PBXFileReference; lastKnownFileType = text; path = "iwn-135"; sourceTree = "<group>"; };
-		17FD7F3A255E4EB200611406 /* iwn-6030 */ = {isa = PBXFileReference; lastKnownFileType = text; path = "iwn-6030"; sourceTree = "<group>"; };
-		17FD7F3B255E4EB200611406 /* iwn-1000 */ = {isa = PBXFileReference; lastKnownFileType = text; path = "iwn-1000"; sourceTree = "<group>"; };
-		17FD7F3C255E4EB200611406 /* iwn-5000 */ = {isa = PBXFileReference; lastKnownFileType = text; path = "iwn-5000"; sourceTree = "<group>"; };
-		17FD7F3D255E4EB300611406 /* iwn-6000 */ = {isa = PBXFileReference; lastKnownFileType = text; path = "iwn-6000"; sourceTree = "<group>"; };
-		17FD7F3E255E4EB300611406 /* iwn-105 */ = {isa = PBXFileReference; lastKnownFileType = text; path = "iwn-105"; sourceTree = "<group>"; };
-		17FD7F3F255E4EB300611406 /* iwn-6050 */ = {isa = PBXFileReference; lastKnownFileType = text; path = "iwn-6050"; sourceTree = "<group>"; };
-		17FD7F40255E4EB300611406 /* iwn-2030 */ = {isa = PBXFileReference; lastKnownFileType = text; path = "iwn-2030"; sourceTree = "<group>"; };
-		17FD7F41255E4EB300611406 /* iwn-5150 */ = {isa = PBXFileReference; lastKnownFileType = text; path = "iwn-5150"; sourceTree = "<group>"; };
-		17FD7F42255E4EB300611406 /* iwn-2000 */ = {isa = PBXFileReference; lastKnownFileType = text; path = "iwn-2000"; sourceTree = "<group>"; };
-		17FD7F44255E4EB300611406 /* iwn-4965 */ = {isa = PBXFileReference; lastKnownFileType = text; path = "iwn-4965"; sourceTree = "<group>"; };
 		35CBE6BA251CB89700435CBC /* AirportRTW.kext */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AirportRTW.kext; sourceTree = BUILT_PRODUCTS_DIR; };
 		35CBE724251CB8BF00435CBC /* AirportRTW.kext */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AirportRTW.kext; sourceTree = BUILT_PRODUCTS_DIR; };
 		35CBE78F251CB8CA00435CBC /* AirportRTW.kext */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AirportRTW.kext; sourceTree = BUILT_PRODUCTS_DIR; };
-		5076FA7F24CC71E40011B2BB /* FwBinary.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = FwBinary.cpp; sourceTree = "<group>"; };
 		5088ECB8252883BF0068A63D /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		5088ECB9252883C60068A63D /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE; sourceTree = "<group>"; };
-		5088ECBA252884060068A63D /* iwlwifi-firmware-license */ = {isa = PBXFileReference; lastKnownFileType = text; path = "iwlwifi-firmware-license"; sourceTree = "<group>"; };
 		5088ECBC252884870068A63D /* libkmod.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libkmod.a; path = MacKernelSDK/Library/x86_64/libkmod.a; sourceTree = "<group>"; };
-		A5213EBB27A0C3EC00D7EAB1 /* iwm-9000-46 */ = {isa = PBXFileReference; lastKnownFileType = file; path = "iwm-9000-46"; sourceTree = "<group>"; };
-		A5213EBC27A0C3ED00D7EAB1 /* iwm-8000C-36 */ = {isa = PBXFileReference; lastKnownFileType = file; path = "iwm-8000C-36"; sourceTree = "<group>"; };
-		A5213EBD27A0C3ED00D7EAB1 /* iwm-9260-46 */ = {isa = PBXFileReference; lastKnownFileType = file; path = "iwm-9260-46"; sourceTree = "<group>"; };
-		A5213EBE27A0C3ED00D7EAB1 /* iwm-8265-36 */ = {isa = PBXFileReference; lastKnownFileType = file; path = "iwm-8265-36"; sourceTree = "<group>"; };
 		A5A0C5222A501E2900EF9328 /* arp.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = arp.h; sourceTree = "<group>"; };
 		A5A0C5232A501E6800EF9328 /* arp.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = arp.c; sourceTree = "<group>"; };
 		A5FA2AE328A797B200847103 /* _ifq.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = _ifq.cpp; sourceTree = "<group>"; };
 		F800DD9A24FBEBF000789320 /* ItlDriverController.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ItlDriverController.hpp; sourceTree = "<group>"; };
-		F837C9252724732B00B2C499 /* iwlwifi-so-a0-gf-a0.pnvm */ = {isa = PBXFileReference; lastKnownFileType = file; path = "iwlwifi-so-a0-gf-a0.pnvm"; sourceTree = "<group>"; };
 		F84AD87A2A497DB200DC8DED /* IO80211WorkQueue.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = IO80211WorkQueue.h; sourceTree = "<group>"; };
 		F84AD87B2A497DB200DC8DED /* IOSkywalkNetworkPacket.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = IOSkywalkNetworkPacket.h; sourceTree = "<group>"; };
 		F84AD87C2A497DB200DC8DED /* IO80211InfraProtocol.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = IO80211InfraProtocol.h; sourceTree = "<group>"; };
@@ -1403,7 +1301,6 @@
 		F8A0287E2A4A80EA00C6DE90 /* IOPCIEDeviceWrapper.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = IOPCIEDeviceWrapper.hpp; sourceTree = "<group>"; };
 		F8A2A68B2A305B9E002ABDDB /* IOSkywalkNetworkInterface.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = IOSkywalkNetworkInterface.h; sourceTree = "<group>"; };
 		F8A2A68C2A305BAC002ABDDB /* IOSkywalkInterface.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = IOSkywalkInterface.h; sourceTree = "<group>"; };
-		F8A763892766B95F004606BE /* iwlwifi-so-a0-gf4-a0.pnvm */ = {isa = PBXFileReference; lastKnownFileType = file; path = "iwlwifi-so-a0-gf4-a0.pnvm"; sourceTree = "<group>"; };
 		F8AE6558285471560085B4CF /* AirportRTW.kext */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AirportRTW.kext; sourceTree = BUILT_PRODUCTS_DIR; };
 		F8B2110A2A2EC2680043ECBD /* AirportRTW.kext */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AirportRTW.kext; sourceTree = BUILT_PRODUCTS_DIR; };
 		F8B783AF240B9F87004C9777 /* _ifq.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = _ifq.h; sourceTree = "<group>"; };
@@ -1452,10 +1349,6 @@
 		F8C2EC8F24080556007A9422 /* _null.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = _null.h; sourceTree = "<group>"; };
 		F8C2EC9024080556007A9422 /* timeout.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = timeout.h; sourceTree = "<group>"; };
 		F8C2EC9B2408062D007A9422 /* pcireg.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = pcireg.h; sourceTree = "<group>"; };
-		F8C4BF822420FAEB007F410E /* iwm-3160-17 */ = {isa = PBXFileReference; lastKnownFileType = text; path = "iwm-3160-17"; sourceTree = "<group>"; };
-		F8C4BF8A2420FAEC007F410E /* iwm-3168-29 */ = {isa = PBXFileReference; lastKnownFileType = text; path = "iwm-3168-29"; sourceTree = "<group>"; };
-		F8C4BF8C2420FAED007F410E /* iwm-7265-17 */ = {isa = PBXFileReference; lastKnownFileType = text; path = "iwm-7265-17"; sourceTree = "<group>"; };
-		F8C4BF8F2420FAED007F410E /* iwm-7260-17 */ = {isa = PBXFileReference; lastKnownFileType = text; path = "iwm-7260-17"; sourceTree = "<group>"; };
 		F8C594D125FD935B0007D19C /* ieee80211_ra.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ieee80211_ra.c; sourceTree = "<group>"; };
 		F8C594D225FD935B0007D19C /* ieee80211_ra.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ieee80211_ra.h; sourceTree = "<group>"; };
 		F8C7EF7B263125DE00BA87B6 /* _netstat.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = _netstat.h; sourceTree = "<group>"; };
@@ -1469,28 +1362,14 @@
 		F8D6CD542442E0D100D2A454 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		F8D76361244F21BB00DEA040 /* pm.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = pm.cpp; sourceTree = "<group>"; };
 		F8D94CF52B9ABFE20081A3C4 /* AirportRTW.kext */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AirportRTW.kext; sourceTree = BUILT_PRODUCTS_DIR; };
-		F8E3806526D533D400568FEB /* iwlwifi-ty-a0-gf-a0.pnvm */ = {isa = PBXFileReference; lastKnownFileType = file; path = "iwlwifi-ty-a0-gf-a0.pnvm"; sourceTree = "<group>"; };
 		F8E49A12249B923500BE6868 /* RTWNetworkUserClient.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = RTWNetworkUserClient.cpp; sourceTree = "<group>"; };
 		F8E49A13249B923500BE6868 /* RTWNetworkUserClient.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = RTWNetworkUserClient.hpp; sourceTree = "<group>"; };
-		F8EE4D1A241786B0002FA666 /* FwData.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FwData.h; sourceTree = "<group>"; };
 		F8F7EA34252D834500520FD4 /* IO80211VirtualInterface.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = IO80211VirtualInterface.h; sourceTree = "<group>"; };
 		F8F7EA35252D834500520FD4 /* IO80211Controller.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = IO80211Controller.h; sourceTree = "<group>"; };
 		F8F7EA36252D834500520FD4 /* IO80211P2PInterface.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = IO80211P2PInterface.h; sourceTree = "<group>"; };
 		F8F7EA37252D834500520FD4 /* IO80211SkywalkInterface.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = IO80211SkywalkInterface.h; sourceTree = "<group>"; };
 		F8F7EA38252D834500520FD4 /* IO80211Interface.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = IO80211Interface.h; sourceTree = "<group>"; };
 		F8F7EA39252D834500520FD4 /* IO80211WorkLoop.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = IO80211WorkLoop.h; sourceTree = "<group>"; };
-		F8F884F02791284800545F2C /* iwlwifi-cc-a0-68.ucode */ = {isa = PBXFileReference; lastKnownFileType = file; path = "iwlwifi-cc-a0-68.ucode"; sourceTree = "<group>"; };
-		F8F884F12791285A00545F2C /* iwlwifi-Qu-b0-hr-b0-68.ucode */ = {isa = PBXFileReference; lastKnownFileType = file; path = "iwlwifi-Qu-b0-hr-b0-68.ucode"; sourceTree = "<group>"; };
-		F8F884F22791286E00545F2C /* iwlwifi-Qu-b0-jf-b0-68.ucode */ = {isa = PBXFileReference; lastKnownFileType = file; path = "iwlwifi-Qu-b0-jf-b0-68.ucode"; sourceTree = "<group>"; };
-		F8F884F32791289200545F2C /* iwlwifi-Qu-c0-hr-b0-68.ucode */ = {isa = PBXFileReference; lastKnownFileType = file; path = "iwlwifi-Qu-c0-hr-b0-68.ucode"; sourceTree = "<group>"; };
-		F8F884F42791289C00545F2C /* iwlwifi-Qu-c0-jf-b0-68.ucode */ = {isa = PBXFileReference; lastKnownFileType = file; path = "iwlwifi-Qu-c0-jf-b0-68.ucode"; sourceTree = "<group>"; };
-		F8F884F5279128B300545F2C /* iwlwifi-QuZ-a0-hr-b0-68.ucode */ = {isa = PBXFileReference; lastKnownFileType = file; path = "iwlwifi-QuZ-a0-hr-b0-68.ucode"; sourceTree = "<group>"; };
-		F8F884F6279128C400545F2C /* iwlwifi-QuZ-a0-jf-b0-68.ucode */ = {isa = PBXFileReference; lastKnownFileType = file; path = "iwlwifi-QuZ-a0-jf-b0-68.ucode"; sourceTree = "<group>"; };
-		F8F884F7279128DD00545F2C /* iwlwifi-so-a0-gf-a0-68.ucode */ = {isa = PBXFileReference; lastKnownFileType = file; path = "iwlwifi-so-a0-gf-a0-68.ucode"; sourceTree = "<group>"; };
-		F8F884F92791293C00545F2C /* iwlwifi-so-a0-gf4-a0-68.ucode */ = {isa = PBXFileReference; lastKnownFileType = file; path = "iwlwifi-so-a0-gf4-a0-68.ucode"; sourceTree = "<group>"; };
-		F8F884FA2791294B00545F2C /* iwlwifi-so-a0-hr-b0-68.ucode */ = {isa = PBXFileReference; lastKnownFileType = file; path = "iwlwifi-so-a0-hr-b0-68.ucode"; sourceTree = "<group>"; };
-		F8F884FB2791295D00545F2C /* iwlwifi-so-a0-jf-b0-68.ucode */ = {isa = PBXFileReference; lastKnownFileType = file; path = "iwlwifi-so-a0-jf-b0-68.ucode"; sourceTree = "<group>"; };
-		F8F884FC2791296C00545F2C /* iwlwifi-ty-a0-gf-a0-68.ucode */ = {isa = PBXFileReference; lastKnownFileType = file; path = "iwlwifi-ty-a0-gf-a0-68.ucode"; sourceTree = "<group>"; };
 		F8F92573240974EE0088B8D5 /* bitfield.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = bitfield.h; sourceTree = "<group>"; };
 		F8F92574240974EE0088B8D5 /* kernel.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = kernel.h; sourceTree = "<group>"; };
 		F8F92578240974EE0088B8D5 /* random.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = random.h; sourceTree = "<group>"; };
@@ -1648,7 +1527,6 @@
 				E2C02CA36143CD7E41E9AFA5 /* Modern Wi-Fi frontend */,
 				5088ECB8252883BF0068A63D /* README.md */,
 				5088ECB9252883C60068A63D /* LICENSE */,
-				5088ECBA252884060068A63D /* iwlwifi-firmware-license */,
 				F8B8F1622493C28B0059FAA8 /* include */,
 				024A07AE23FCBC3C009FBA6C /* RTWCore */,
 				F8D6CD4F2442E0D100D2A454 /* itl80211 */,
@@ -1679,7 +1557,6 @@
 		024A07AE23FCBC3C009FBA6C /* RTWCore */ = {
 			isa = PBXGroup;
 			children = (
-				0250B31C23FD768400FF8CEA /* firmware */,
 				024A07AF23FCBC3C009FBA6C /* RTWEthernetController.hpp */,
 				024A07B123FCBC3C009FBA6C /* RTWEthernetController.cpp */,
 				024A07B323FCBC3C009FBA6C /* Info.plist */,
@@ -1750,48 +1627,6 @@
 				024A07F423FCBC6C009FBA6C /* idgen.c */,
 			);
 			path = crypto;
-			sourceTree = "<group>";
-		};
-		0250B31C23FD768400FF8CEA /* firmware */ = {
-			isa = PBXGroup;
-			children = (
-				A5213EBC27A0C3ED00D7EAB1 /* iwm-8000C-36 */,
-				A5213EBE27A0C3ED00D7EAB1 /* iwm-8265-36 */,
-				A5213EBB27A0C3EC00D7EAB1 /* iwm-9000-46 */,
-				A5213EBD27A0C3ED00D7EAB1 /* iwm-9260-46 */,
-				F8C4BF822420FAEB007F410E /* iwm-3160-17 */,
-				F8C4BF8A2420FAEC007F410E /* iwm-3168-29 */,
-				F8C4BF8F2420FAED007F410E /* iwm-7260-17 */,
-				F8C4BF8C2420FAED007F410E /* iwm-7265-17 */,
-				F8F884F6279128C400545F2C /* iwlwifi-QuZ-a0-jf-b0-68.ucode */,
-				F8F884F22791286E00545F2C /* iwlwifi-Qu-b0-jf-b0-68.ucode */,
-				F8F884F32791289200545F2C /* iwlwifi-Qu-c0-hr-b0-68.ucode */,
-				F8F884F42791289C00545F2C /* iwlwifi-Qu-c0-jf-b0-68.ucode */,
-				F8F884F02791284800545F2C /* iwlwifi-cc-a0-68.ucode */,
-				F8F884F12791285A00545F2C /* iwlwifi-Qu-b0-hr-b0-68.ucode */,
-				F8F884F5279128B300545F2C /* iwlwifi-QuZ-a0-hr-b0-68.ucode */,
-				F8F884FC2791296C00545F2C /* iwlwifi-ty-a0-gf-a0-68.ucode */,
-				F8E3806526D533D400568FEB /* iwlwifi-ty-a0-gf-a0.pnvm */,
-				F8F884F7279128DD00545F2C /* iwlwifi-so-a0-gf-a0-68.ucode */,
-				F837C9252724732B00B2C499 /* iwlwifi-so-a0-gf-a0.pnvm */,
-				F8F884FA2791294B00545F2C /* iwlwifi-so-a0-hr-b0-68.ucode */,
-				F8F884FB2791295D00545F2C /* iwlwifi-so-a0-jf-b0-68.ucode */,
-				F8F884F92791293C00545F2C /* iwlwifi-so-a0-gf4-a0-68.ucode */,
-				F8A763892766B95F004606BE /* iwlwifi-so-a0-gf4-a0.pnvm */,
-				17FD7F3E255E4EB300611406 /* iwn-105 */,
-				17FD7F39255E4EB200611406 /* iwn-135 */,
-				17FD7F3B255E4EB200611406 /* iwn-1000 */,
-				17FD7F42255E4EB300611406 /* iwn-2000 */,
-				17FD7F40255E4EB300611406 /* iwn-2030 */,
-				17FD7F44255E4EB300611406 /* iwn-4965 */,
-				17FD7F3C255E4EB200611406 /* iwn-5000 */,
-				17FD7F41255E4EB300611406 /* iwn-5150 */,
-				17FD7F3D255E4EB300611406 /* iwn-6000 */,
-				17FD7F38255E4EB200611406 /* iwn-6005 */,
-				17FD7F3A255E4EB200611406 /* iwn-6030 */,
-				17FD7F3F255E4EB300611406 /* iwn-6050 */,
-			);
-			path = firmware;
 			sourceTree = "<group>";
 		};
 		5088ECBB252884870068A63D /* Frameworks */ = {
@@ -1876,8 +1711,6 @@
 				F89B6B7D25021674000F77FF /* Airport */,
 				F8585CC32500EA6F00485C5A /* ClientKit */,
 				F8D364FC24F93EE20029340B /* HAL */,
-				F8EE4D1A241786B0002FA666 /* FwData.h */,
-				5076FA7F24CC71E40011B2BB /* FwBinary.cpp */,
 			);
 			path = include;
 			sourceTree = "<group>";
@@ -2376,7 +2209,6 @@
 			buildRules = (
 			);
 			dependencies = (
-				5066D63E252880A700EE6F38 /* PBXTargetDependency */,
 			);
 			name = RTWCore;
 			productName = RTWCore;
@@ -2396,7 +2228,6 @@
 			buildRules = (
 			);
 			dependencies = (
-				5066D6462528814900EE6F38 /* PBXTargetDependency */,
 			);
 			name = "AirportRTW-Big Sur";
 			productName = AirportRTW;
@@ -2416,7 +2247,6 @@
 			buildRules = (
 			);
 			dependencies = (
-				5066D6422528814000EE6F38 /* PBXTargetDependency */,
 			);
 			name = "AirportRTW-Mojave";
 			productName = AirportRTW;
@@ -2436,7 +2266,6 @@
 			buildRules = (
 			);
 			dependencies = (
-				5066D640252880AD00EE6F38 /* PBXTargetDependency */,
 			);
 			name = "AirportRTW-High Sierra";
 			productName = AirportRTW;
@@ -2456,7 +2285,6 @@
 			buildRules = (
 			);
 			dependencies = (
-				F897ECB7266EFF93005EE8F7 /* PBXTargetDependency */,
 			);
 			name = "AirportRTW-Monterey";
 			productName = AirportRTW;
@@ -2476,7 +2304,6 @@
 			buildRules = (
 			);
 			dependencies = (
-				5066D6442528814400EE6F38 /* PBXTargetDependency */,
 			);
 			name = "AirportRTW-Catalina";
 			productName = AirportRTW;
@@ -2496,7 +2323,6 @@
 			buildRules = (
 			);
 			dependencies = (
-				F8AE64F6285471560085B4CF /* PBXTargetDependency */,
 			);
 			name = "AirportRTW-Ventura";
 			productName = AirportRTW;
@@ -2516,7 +2342,6 @@
 			buildRules = (
 			);
 			dependencies = (
-				F8B210A82A2EC2680043ECBD /* PBXTargetDependency */,
 			);
 			name = "AirportRTW-Sonoma14.0";
 			productName = AirportRTW;
@@ -2536,7 +2361,6 @@
 			buildRules = (
 			);
 			dependencies = (
-				F8D94C812B9ABFE20081A3C4 /* PBXTargetDependency */,
 			);
 			name = "AirportRTW-Sonoma14.4";
 			productName = AirportRTW;
@@ -2556,7 +2380,6 @@
 			buildRules = (
 			);
 			dependencies = (
-				F8D94C812B9ABFE20081A3C4 /* PBXTargetDependency */,
 			);
 			name = "AirportRTW-Sequoia";
 			productName = AirportRTW;
@@ -2576,7 +2399,6 @@
 			buildRules = (
 			);
 			dependencies = (
-				F8D94C812B9ABFE20081A3C4 /* PBXTargetDependency */,
 			);
 			name = "AirportRTW-Tahoe";
 			productName = AirportRTW;
@@ -2603,10 +2425,6 @@
 						ProvisioningStyle = Manual;
 					};
 					35CBE72A251CB8CA00435CBC = {
-						ProvisioningStyle = Manual;
-					};
-					5066D63825287F7900EE6F38 = {
-						CreatedOnToolsVersion = 12.0;
 						ProvisioningStyle = Manual;
 					};
 					F897ECB6266EFF93005EE8F7 = {
@@ -2651,7 +2469,6 @@
 				F8AE64F5285471560085B4CF /* AirportRTW-Ventura */,
 				F8B210A72A2EC2680043ECBD /* AirportRTW-Sonoma14.0 */,
 				F8D94C802B9ABFE20081A3C4 /* AirportRTW-Sonoma14.4 */,
-				5066D63825287F7900EE6F38 /* fw_gen */,
 			);
 		};
 /* End PBXProject section */
@@ -2789,25 +2606,6 @@
 			shellPath = /bin/bash;
 			shellScript = "set -euo pipefail\nscripts/build_rtw89_c_archive.sh\nscripts/build_rtw88_c_archive.sh\nscripts/build_sae_archive.sh\n";
 		};
-		5066D63C25287F8E00EE6F38 /* Generate Firmware */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			name = "Generate Firmware";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(PROJECT_DIR)/include/FwBinary.cpp",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "scripts/fw_gen.sh -P \"${PROJECT_DIR}/rtw/firmware/\"\n";
-		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -2856,7 +2654,6 @@
 				A5E884963090B53D031F1196 /* util.c in Sources */,
 				A90DD8E8231AEA63617F889A /* wow.c in Sources */,
 				F8A4307325062CE300EA545E /* zutil.c in Sources */,
-				F8294FE424FCBF5100239253 /* FwBinary.cpp in Sources */,
 				F8C772922443439A00A1B8A0 /* compat.cpp in Sources */,
 				024A085223FCBC6C009FBA6C /* poly1305.c in Sources */,
 				024A083023FCBC6C009FBA6C /* sha2.c in Sources */,
@@ -2958,7 +2755,6 @@
 				35CBE671251CB89700435CBC /* _mbuf.cpp in Sources */,
 				F8C594D725FD935B0007D19C /* ieee80211_ra.c in Sources */,
 				35CBE672251CB89700435CBC /* _task.cpp in Sources */,
-				35CBE673251CB89700435CBC /* FwBinary.cpp in Sources */,
 				35CBE675251CB89700435CBC /* ieee80211_proto.c in Sources */,
 				35CBE676251CB89700435CBC /* AirportRTWInterface.cpp in Sources */,
 				35CBE677251CB89700435CBC /* _string.c in Sources */,
@@ -3060,7 +2856,6 @@
 				35CBE6DB251CB8BF00435CBC /* _mbuf.cpp in Sources */,
 				F8C594D525FD935B0007D19C /* ieee80211_ra.c in Sources */,
 				35CBE6DC251CB8BF00435CBC /* _task.cpp in Sources */,
-				35CBE6DD251CB8BF00435CBC /* FwBinary.cpp in Sources */,
 				35CBE6DF251CB8BF00435CBC /* ieee80211_proto.c in Sources */,
 				35CBE6E0251CB8BF00435CBC /* AirportRTWInterface.cpp in Sources */,
 				35CBE6E1251CB8BF00435CBC /* _string.c in Sources */,
@@ -3162,7 +2957,6 @@
 				35CBE746251CB8CA00435CBC /* _mbuf.cpp in Sources */,
 				F8C594D425FD935B0007D19C /* ieee80211_ra.c in Sources */,
 				35CBE747251CB8CA00435CBC /* _task.cpp in Sources */,
-				35CBE748251CB8CA00435CBC /* FwBinary.cpp in Sources */,
 				35CBE74A251CB8CA00435CBC /* ieee80211_proto.c in Sources */,
 				35CBE74B251CB8CA00435CBC /* AirportRTWInterface.cpp in Sources */,
 				35CBE74C251CB8CA00435CBC /* _string.c in Sources */,
@@ -3264,7 +3058,6 @@
 				F897ECCB266EFF93005EE8F7 /* _mbuf.cpp in Sources */,
 				F897ECCC266EFF93005EE8F7 /* ieee80211_ra.c in Sources */,
 				F897ECCD266EFF93005EE8F7 /* _task.cpp in Sources */,
-				F897ECCE266EFF93005EE8F7 /* FwBinary.cpp in Sources */,
 				F897ECD0266EFF93005EE8F7 /* ieee80211_proto.c in Sources */,
 				F897ECD1266EFF93005EE8F7 /* AirportRTWInterface.cpp in Sources */,
 				F897ECD2266EFF93005EE8F7 /* _string.c in Sources */,
@@ -3367,7 +3160,6 @@
 				F89B6C20250232DC000F77FF /* _mbuf.cpp in Sources */,
 				F8C594D625FD935B0007D19C /* ieee80211_ra.c in Sources */,
 				F89B6C21250232DC000F77FF /* _task.cpp in Sources */,
-				F89B6BF3250231E3000F77FF /* FwBinary.cpp in Sources */,
 				F89B6BF5250231E3000F77FF /* ieee80211_proto.c in Sources */,
 				F8CA44A325091AF60036119A /* AirportRTWInterface.cpp in Sources */,
 				F89B6BF6250231E3000F77FF /* _string.c in Sources */,
@@ -3437,7 +3229,6 @@
 				F8AE650A285471560085B4CF /* _mbuf.cpp in Sources */,
 				F8AE650B285471560085B4CF /* ieee80211_ra.c in Sources */,
 				F8AE650C285471560085B4CF /* _task.cpp in Sources */,
-				F8AE650D285471560085B4CF /* FwBinary.cpp in Sources */,
 				F8AE650F285471560085B4CF /* ieee80211_proto.c in Sources */,
 				F8AE6510285471560085B4CF /* AirportRTWInterface.cpp in Sources */,
 				F8AE6511285471560085B4CF /* _string.c in Sources */,
@@ -3508,7 +3299,6 @@
 				F8B210BC2A2EC2680043ECBD /* _mbuf.cpp in Sources */,
 				F8B210BD2A2EC2680043ECBD /* ieee80211_ra.c in Sources */,
 				F8B210BE2A2EC2680043ECBD /* _task.cpp in Sources */,
-				F8B210BF2A2EC2680043ECBD /* FwBinary.cpp in Sources */,
 				F8B210C02A2EC2680043ECBD /* ieee80211_proto.c in Sources */,
 				F8B210C22A2EC2680043ECBD /* _string.c in Sources */,
 				F8B210C32A2EC2680043ECBD /* ieee80211_ioctl.c in Sources */,
@@ -3578,7 +3368,6 @@
 				F8D94CA72B9ABFE20081A3C4 /* _mbuf.cpp in Sources */,
 				F8D94CA82B9ABFE20081A3C4 /* ieee80211_ra.c in Sources */,
 				F8D94CA92B9ABFE20081A3C4 /* _task.cpp in Sources */,
-				F8D94CAA2B9ABFE20081A3C4 /* FwBinary.cpp in Sources */,
 				F8D94CAB2B9ABFE20081A3C4 /* ieee80211_proto.c in Sources */,
 				F8D94CAC2B9ABFE20081A3C4 /* _string.c in Sources */,
 				F8D94CAD2B9ABFE20081A3C4 /* ieee80211_ioctl.c in Sources */,
@@ -3649,7 +3438,6 @@
 				F8D94CA72B9ABFE20081A3C4 /* _mbuf.cpp in Sources */,
 				F8D94CA82B9ABFE20081A3C4 /* ieee80211_ra.c in Sources */,
 				F8D94CA92B9ABFE20081A3C4 /* _task.cpp in Sources */,
-				F8D94CAA2B9ABFE20081A3C4 /* FwBinary.cpp in Sources */,
 				F8D94CAB2B9ABFE20081A3C4 /* ieee80211_proto.c in Sources */,
 				F8D94CAC2B9ABFE20081A3C4 /* _string.c in Sources */,
 				F8D94CAD2B9ABFE20081A3C4 /* ieee80211_ioctl.c in Sources */,
@@ -3722,7 +3510,6 @@
 				F8D94CA72B9ABFE20081A3C4 /* _mbuf.cpp in Sources */,
 				F8D94CA82B9ABFE20081A3C4 /* ieee80211_ra.c in Sources */,
 				F8D94CA92B9ABFE20081A3C4 /* _task.cpp in Sources */,
-				F8D94CAA2B9ABFE20081A3C4 /* FwBinary.cpp in Sources */,
 				F8D94CAB2B9ABFE20081A3C4 /* ieee80211_proto.c in Sources */,
 				F8D94CAC2B9ABFE20081A3C4 /* _string.c in Sources */,
 				F8D94CAD2B9ABFE20081A3C4 /* ieee80211_ioctl.c in Sources */,
@@ -3779,51 +3566,6 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		5066D63E252880A700EE6F38 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 5066D63825287F7900EE6F38 /* fw_gen */;
-			targetProxy = 5066D63D252880A700EE6F38 /* PBXContainerItemProxy */;
-		};
-		5066D640252880AD00EE6F38 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 5066D63825287F7900EE6F38 /* fw_gen */;
-			targetProxy = 5066D63F252880AD00EE6F38 /* PBXContainerItemProxy */;
-		};
-		5066D6422528814000EE6F38 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 5066D63825287F7900EE6F38 /* fw_gen */;
-			targetProxy = 5066D6412528814000EE6F38 /* PBXContainerItemProxy */;
-		};
-		5066D6442528814400EE6F38 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 5066D63825287F7900EE6F38 /* fw_gen */;
-			targetProxy = 5066D6432528814400EE6F38 /* PBXContainerItemProxy */;
-		};
-		5066D6462528814900EE6F38 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 5066D63825287F7900EE6F38 /* fw_gen */;
-			targetProxy = 5066D6452528814900EE6F38 /* PBXContainerItemProxy */;
-		};
-		F897ECB7266EFF93005EE8F7 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 5066D63825287F7900EE6F38 /* fw_gen */;
-			targetProxy = F897ECB8266EFF93005EE8F7 /* PBXContainerItemProxy */;
-		};
-		F8AE64F6285471560085B4CF /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 5066D63825287F7900EE6F38 /* fw_gen */;
-			targetProxy = F8AE64F7285471560085B4CF /* PBXContainerItemProxy */;
-		};
-		F8B210A82A2EC2680043ECBD /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 5066D63825287F7900EE6F38 /* fw_gen */;
-			targetProxy = F8B210A92A2EC2680043ECBD /* PBXContainerItemProxy */;
-		};
-		F8D94C812B9ABFE20081A3C4 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 5066D63825287F7900EE6F38 /* fw_gen */;
-			targetProxy = F8D94C822B9ABFE20081A3C4 /* PBXContainerItemProxy */;
-		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
@@ -4207,18 +3949,6 @@
 				PRODUCT_NAME = AirportRTW;
 				HEADER_SEARCH_PATHS = "rtw80211/openbsd rtw80211 include rtw/hal_rtw89 rtw/hal_rtw89/compat rtw/hal_rtw89/driver";
 				WRAPPER_EXTENSION = kext;
-			};
-			name = Release;
-		};
-		5066D63925287F7900EE6F38 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-			};
-			name = Debug;
-		};
-		5066D63A25287F7900EE6F38 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
 			};
 			name = Release;
 		};
@@ -4758,15 +4488,6 @@
 			buildConfigurations = (
 				35CBE78D251CB8CA00435CBC /* Debug */,
 				35CBE78E251CB8CA00435CBC /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		5066D63B25287F7900EE6F38 /* Build configuration list for PBXAggregateTarget "fw_gen" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				5066D63925287F7900EE6F38 /* Debug */,
-				5066D63A25287F7900EE6F38 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -64,7 +64,7 @@ def main():
                 ref = objects[build_id].get("fileRef")
                 if ref and ref in resolved:
                     source = resolved[ref]
-                    require(source.is_file() or source.name == "FwBinary.cpp", f"{name}: missing source {source}")
+                    require(source.is_file(), f"{name}: missing source {source}")
         archive_phases = [p for p in phases if "build_rtw89_c_archive.sh" in p.get("shellScript", "")]
         require(archive_phases, f"{name}: no C archive phase")
         for phase in archive_phases:
