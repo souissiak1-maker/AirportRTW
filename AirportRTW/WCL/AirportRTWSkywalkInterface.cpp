@@ -914,6 +914,10 @@ setSCANCACHE_CLEAR(void *req)
     //if doing background or active scan, don't free nodes.
     if ((ic->ic_flags & IEEE80211_F_BGSCAN) || (ic->ic_flags & IEEE80211_F_ASCAN))
         return kIOReturnSuccess;
+    if (ic->ic_state == IEEE80211_S_RUN) {
+        ieee80211_iterate_nodes(ic, ieee80211_node_raise_inact, NULL);
+        return kIOReturnSuccess;
+    }
     ieee80211_free_allnodes(ic, 0);
     return kIOReturnSuccess;
 }

@@ -401,7 +401,8 @@ static int rtw_pci_init(struct rtw_dev *rtwdev)
 static void rtw_pci_reset_buf_desc(struct rtw_dev *rtwdev)
 {
 	struct rtw_pci *rtwpci = (struct rtw_pci *)rtwdev->priv;
-	u32 len;
+	struct rtw_pci_rx_ring *rx_ring;
+	u32 len, i;
 	u8 tmp;
 	dma_addr_t dma;
 
@@ -462,10 +463,19 @@ static void rtw_pci_reset_buf_desc(struct rtw_dev *rtwdev)
 	rtw_write16(rtwdev, RTK_PCI_TXBD_NUM_HI0Q, len & TRX_BD_IDX_MASK);
 	rtw_write32(rtwdev, RTK_PCI_TXBD_DESA_HI0Q, dma);
 
-	len = rtwpci->rx_rings[RTW_RX_QUEUE_MPDU].r.len;
-	dma = rtwpci->rx_rings[RTW_RX_QUEUE_MPDU].r.dma;
-	rtwpci->rx_rings[RTW_RX_QUEUE_MPDU].r.rp = 0;
-	rtwpci->rx_rings[RTW_RX_QUEUE_MPDU].r.wp = 0;
+	rx_ring = &rtwpci->rx_rings[RTW_RX_QUEUE_MPDU];
+	len = rx_ring->r.len;
+	dma = rx_ring->r.dma;
+	for (i = 0; i < len; i++) {
+		struct sk_buff *skb = rx_ring->buf[i];
+		if (!skb)
+			continue;
+		rtw_pci_sync_rx_desc_device(rtwdev, *((dma_addr_t *)skb->cb),
+					    rx_ring, i,
+					    rtwdev->chip->rx_buf_desc_sz);
+	}
+	rx_ring->r.rp = 0;
+	rx_ring->r.wp = 0;
 	rtw_write16(rtwdev, RTK_PCI_RXBD_NUM_MPDUQ, len & TRX_BD_IDX_MASK);
 	rtw_write32(rtwdev, RTK_PCI_RXBD_DESA_MPDUQ, dma);
 
@@ -530,10 +540,13 @@ static void rtw_pci_dma_reset(struct rtw_dev *rtwdev, struct rtw_pci *rtwpci)
 	rtwpci->rx_tag = 0;
 }
 
+static void rtw_pci_phy_cfg(struct rtw_dev *rtwdev);
+
 static int rtw_pci_setup(struct rtw_dev *rtwdev)
 {
 	struct rtw_pci *rtwpci = (struct rtw_pci *)rtwdev->priv;
 
+	rtw_pci_phy_cfg(rtwdev);
 	rtw_pci_reset_trx_ring(rtwdev);
 	rtw_pci_dma_reset(rtwdev, rtwpci);
 

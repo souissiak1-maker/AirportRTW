@@ -285,7 +285,7 @@ ieee80211_inputm(struct _ifnet *ifp, mbuf_t m, struct ieee80211_node *ni,
     struct ieee80211_frame *wh;
     u_int16_t *orxseq, nrxseq, qos;
     u_int8_t dir, type, subtype, tid;
-    int hdrlen, hasqos;
+    int hdrlen, hasqos, from_cur_bss;
     
     _KASSERT(ni != NULL);
     
@@ -411,8 +411,12 @@ ieee80211_inputm(struct _ifnet *ifp, mbuf_t m, struct ieee80211_node *ni,
             goto err;
     }
     
+    from_cur_bss = (ic->ic_opmode != IEEE80211_M_STA ||
+                    ni != ic->ic_bss ||
+                    IEEE80211_ADDR_EQ(wh->i_addr2, ic->ic_bss->ni_bssid));
+
     /* duplicate detection (see 9.2.9) */
-    if (ieee80211_has_seq(wh) &&
+    if (from_cur_bss && ieee80211_has_seq(wh) &&
         ic->ic_state != IEEE80211_S_SCAN) {
         nrxseq = letoh16(*(u_int16_t *)wh->i_seq) >>
         IEEE80211_SEQ_SEQ_SHIFT;
@@ -434,11 +438,12 @@ ieee80211_inputm(struct _ifnet *ifp, mbuf_t m, struct ieee80211_node *ni,
         }
         *orxseq = nrxseq;
     }
-    if (ic->ic_state > IEEE80211_S_SCAN) {
+    if (from_cur_bss && ic->ic_state > IEEE80211_S_SCAN) {
         ni->ni_rssi = rxi->rxi_rssi;
         ni->ni_rstamp = rxi->rxi_tstamp;
         ni->ni_inact = 0;
         
+#ifndef AIRPORT
         if (ic->ic_state == IEEE80211_S_RUN && ic->ic_bgscan_start) {
             /* Cancel or start background scan based on RSSI. */
             if ((*ic->ic_node_checkrssi)(ic, ni))
@@ -449,6 +454,7 @@ ieee80211_inputm(struct _ifnet *ifp, mbuf_t m, struct ieee80211_node *ni,
                 timeout_add_msec(&ic->ic_bgscan_timeout,
                                  500 * (ic->ic_bgscan_fail + 1));
         }
+#endif
     }
     
 #ifndef IEEE80211_STA_ONLY
@@ -1914,6 +1920,7 @@ ieee80211_recv_probe_resp(struct ieee80211com *ic, mbuf_t m,
         is_new = 1;
     } else
         is_new = 0;
+    ni->ni_inact = 0;
     
     ni->ni_chan = &ic->ic_channels[chan];
     ni->ni_sae_h2e = saeH2E;
@@ -2070,11 +2077,7 @@ ieee80211_recv_probe_resp(struct ieee80211com *ic, mbuf_t m,
         (ic->ic_flags & IEEE80211_F_BGSCAN)) {
         struct ieee80211_rsnparams rsn, wpa;
         
-#ifdef AIRPORT_WCL
         uint32_t tlv_len = (mtod(m, u_int8_t *) + mbuf_len(m)) - (u_int8_t *)&wh[1] - 8 - 2 - 2;
-#else
-        uint32_t tlv_len = (mtod(m, u_int8_t *) + mbuf_len(m)) - (u_int8_t *)&wh[1] + 1 - 8 - 2 - 2;
-#endif
         ieee80211_save_ie_tlv(((u_int8_t *)&wh[1]) + 8 + 2 + 2, &ni->ni_rsnie_tlv, &ni->ni_rsnie_tlv_len, tlv_len);
         ni->ni_rsnprotos = IEEE80211_PROTO_NONE;
         ni->ni_supported_rsnprotos = IEEE80211_PROTO_NONE;
@@ -2144,7 +2147,7 @@ ieee80211_recv_probe_resp(struct ieee80211com *ic, mbuf_t m,
      */
     memset(ni->ni_country_alpha2, 0, sizeof(ni->ni_country_alpha2));
     if (countryIE) memcpy(ni->ni_country_alpha2, countryIE + 2, 2);
-    if (ssid[1] != 0 && ni->ni_essid[0] == '\0') {
+    if (ssid[1] != 0 && (ni->ni_essid[0] == '\0' || ssid[2] != '\0')) {
         ni->ni_esslen = ssid[1];
         memset(ni->ni_essid, 0, sizeof(ni->ni_essid));
         /* we know that ssid[1] <= IEEE80211_NWID_LEN */
@@ -2735,12 +2738,8 @@ ieee80211_recv_assoc_resp(struct ieee80211com *ic, mbuf_t m,
     status =  LE_READ_2(frm); frm += 2;
 
     ic->ic_assoc_status = status;
-#ifdef AIRPORT_WCL
     // Rejects can be reported immediately. Success waits for validation and RUN.
     if (status != IEEE80211_STATUS_SUCCESS)
-#else
-    if (status == IEEE80211_STATUS_SUCCESS)
-#endif
     {
         if (ic->ic_event_handler) {
             (*ic->ic_event_handler)(ic, IEEE80211_EVT_STA_ASSOC_DONE, NULL);
@@ -2945,8 +2944,13 @@ ieee80211_recv_assoc_resp(struct ieee80211com *ic, mbuf_t m,
             ic->ic_event_handler(ic, IEEE80211_EVT_STA_ASSOC_DONE, NULL);
     }
 #else
-    ieee80211_new_state(ic, IEEE80211_S_RUN,
-                        IEEE80211_FC0_SUBTYPE_ASSOC_RESP);
+    if (ic->ic_newstate(ic, IEEE80211_S_RUN,
+                        IEEE80211_FC0_SUBTYPE_ASSOC_RESP) != 0 ||
+        ic->ic_state != IEEE80211_S_RUN) {
+        ic->ic_assoc_status = IEEE80211_STATUS_UNSPECIFIED;
+        if (ic->ic_event_handler)
+            ic->ic_event_handler(ic, IEEE80211_EVT_STA_ASSOC_DONE, NULL);
+    }
 #endif
 }
 

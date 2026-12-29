@@ -737,7 +737,7 @@ IOReturn AirportRTW::
 getMCS_INDEX_SET(OSObject *object, struct apple80211_mcs_index_set_data *ad)
 {
     struct ieee80211com *ic = fHalService->get80211Controller();
-    if (ic->ic_state == IEEE80211_S_RUN) {
+    if (ic->ic_state == IEEE80211_S_RUN && ic->ic_bss != NULL && ad) {
         memset(ad, 0, sizeof(*ad));
         ad->version = APPLE80211_VERSION;
         size_t size = min(ARRAY_SIZE(ic->ic_bss->ni_rxmcs), ARRAY_SIZE(ad->mcs_set_map));
@@ -812,7 +812,7 @@ IOReturn AirportRTW::
 getRATE_SET(OSObject *object, struct apple80211_rate_set_data *ad)
 {
     struct ieee80211com *ic = fHalService->get80211Controller();
-    if (ic->ic_state == IEEE80211_S_RUN) {
+    if (ic->ic_state == IEEE80211_S_RUN && ic->ic_bss != NULL && ad) {
         memset(ad, 0, sizeof(*ad));
         ad->version = APPLE80211_VERSION;
         ad->num_rates = ic->ic_bss->ni_rates.rs_nrates;
@@ -878,7 +878,7 @@ getRSSI(OSObject *object,
                         struct apple80211_rssi_data *rd)
 {
     struct ieee80211com *ic = fHalService->get80211Controller();
-    if (ic->ic_state == IEEE80211_S_RUN) {
+    if (ic->ic_state == IEEE80211_S_RUN && ic->ic_bss != NULL && rd) {
         memset(rd, 0, sizeof(*rd));
         rd->num_radios = 1;
         rd->rssi_unit = APPLE80211_UNIT_DBM;
@@ -923,7 +923,8 @@ setRSN_IE(OSObject *object, struct apple80211_rsn_ie_data *data)
         return kIOReturnError;
     static_assert(sizeof(ic->ic_rsn_ie_override) == APPLE80211_MAX_RSN_IE_LEN, "Max RSN IE length mismatch");
     memcpy(ic->ic_rsn_ie_override, data->ie, APPLE80211_MAX_RSN_IE_LEN);
-    if (ic->ic_state == IEEE80211_S_RUN && ic->ic_bss != nullptr)
+    if (data->len > 2 && data->ie[1] > 0 &&
+        ic->ic_state == IEEE80211_S_RUN && ic->ic_bss != nullptr)
         ieee80211_save_ie(data->ie, &ic->ic_bss->ni_rsnie);
     return kIOReturnSuccess;
 #else
@@ -1007,19 +1008,35 @@ setPOWER(OSObject *object,
         return kIOReturnError;
     RTW_LOG("AirportRTW: setPOWER: num_radios[%d]  power_state(0:%u  1:%u  2:%u  3:%u)\n", pd->num_radios, pd->power_state[0], pd->power_state[1], pd->power_state[2], pd->power_state[3]);
     if (pd->num_radios > 0) {
-        bool isRunning = (fHalService->get80211Controller()->ic_ac.ac_if.if_flags & (IFF_UP | IFF_RUNNING)) != 0;
-        if (pd->power_state[0] == 0) {
-            changePowerStateToPriv(1);
-            if (isRunning) {
-                net80211_ifstats(fHalService->get80211Controller());
+        uint8_t newPower = pd->power_state[0] ? 1 : 0;
+        uint8_t prevPower = power_state;
+        struct ieee80211com *ic = fHalService->get80211Controller();
+        bool isRunning = (ic->ic_ac.ac_if.if_flags & IFF_RUNNING) != 0;
+        power_state = newPower;
+        if (newPower == 0) {
+            fScanPending = false;
+            if (scanSource)
+                scanSource->cancelTimeout();
+            disassocIsVoluntary = true;
+            ieee80211_del_ess(ic, nullptr, 0, 1);
+            ieee80211_deselect_ess(ic);
+            ic->ic_flags &= ~IEEE80211_F_DESBSSID;
+            memset(ic->ic_des_bssid, 0, IEEE80211_ADDR_LEN);
+#ifdef USE_APPLE_SUPPLICANT
+            bzero(ic->ic_rsn_ie_override, sizeof(ic->ic_rsn_ie_override));
+#endif
+            if (ic->ic_ac.ac_if.if_flags & (IFF_UP | IFF_RUNNING)) {
+                net80211_ifstats(ic);
                 disableAdapter(fNetIf);
             }
+            setLinkStatus(kIONetworkLinkValid);
         } else {
-            changePowerStateToPriv(2);
-            if (!isRunning)
+            changePowerStateToPriv(kPowerStateOn);
+            if (!isRunning && pmPowerState == kPowerStateOn)
                 enableAdapter(fNetIf);
         }
-        power_state = (pd->power_state[0]);
+        if (prevPower != newPower && fNetIf)
+            fNetIf->postMessage(APPLE80211_M_POWER_CHANGED);
     }
     
     return kIOReturnSuccess;
@@ -1044,22 +1061,46 @@ setASSOCIATE(OSObject *object,
 
     if (!ad)
         return kIOReturnError;
-    
-    if (ic->ic_state < IEEE80211_S_SCAN)
-        return kIOReturnSuccess;
-    
-    if (ic->ic_state == IEEE80211_S_ASSOC || ic->ic_state == IEEE80211_S_AUTH)
-        return kIOReturnSuccess;
+
+    if (ic->ic_state < IEEE80211_S_SCAN) {
+        if (!(ic->ic_ac.ac_if.if_flags & IFF_RUNNING))
+            return kIOReturnNotReady;
+        ieee80211_new_state(ic, IEEE80211_S_SCAN, -1);
+    }
+
+    if (ic->ic_state == IEEE80211_S_ASSOC || ic->ic_state == IEEE80211_S_AUTH) {
+        if (ic->ic_mgt_timer > 0 &&
+            ic->ic_des_esslen == (int)ad->ad_ssid_len &&
+            memcmp(ic->ic_des_essid, ad->ad_ssid, ad->ad_ssid_len) == 0) {
+            return kIOReturnSuccess;
+        }
+        ic->ic_preserve_scan_cache = 1;
+        ieee80211_new_state(ic, IEEE80211_S_SCAN, -1);
+        ic->ic_preserve_scan_cache = 0;
+    } else if (ic->ic_state == IEEE80211_S_RUN) {
+        if (ic->ic_bss != NULL) {
+            IEEE80211_SEND_MGMT(ic, ic->ic_bss, IEEE80211_FC0_SUBTYPE_DEAUTH,
+                                IEEE80211_REASON_AUTH_LEAVE);
+        }
+        ic->ic_preserve_scan_cache = 1;
+        ieee80211_new_state(ic, IEEE80211_S_SCAN, -1);
+        ic->ic_preserve_scan_cache = 0;
+    }
 
     if (ad->ad_mode != APPLE80211_AP_MODE_IBSS) {
         disassocIsVoluntary = false;
+        bzero(&auth_type_data, sizeof(auth_type_data));
         auth_type_data.version = APPLE80211_VERSION;
         auth_type_data.authtype_upper = ad->ad_auth_upper;
         auth_type_data.authtype_lower = ad->ad_auth_lower;
         setAUTH_TYPE(object, &auth_type_data);
+        bzero(&rsn_ie_data, sizeof(rsn_ie_data));
         rsn_ie_data.version = APPLE80211_VERSION;
-        rsn_ie_data.len = ad->ad_rsn_ie[1] + 2;
-        memcpy(rsn_ie_data.ie, ad->ad_rsn_ie, rsn_ie_data.len);
+        if (ad->ad_rsn_ie_len > 0 && ad->ad_rsn_ie[1] > 0 &&
+            (size_t)(ad->ad_rsn_ie[1] + 2) <= sizeof(rsn_ie_data.ie)) {
+            rsn_ie_data.len = ad->ad_rsn_ie[1] + 2;
+            memcpy(rsn_ie_data.ie, ad->ad_rsn_ie, rsn_ie_data.len);
+        }
         setRSN_IE(object, &rsn_ie_data);
 
         associateSSID(ad->ad_ssid, ad->ad_ssid_len, ad->ad_bssid, ad->ad_auth_lower, ad->ad_auth_upper, ad->ad_key.key, ad->ad_key.key_len, ad->ad_key.key_index);
@@ -1091,20 +1132,19 @@ IOReturn AirportRTW::setDISASSOCIATE(OSObject *object)
     
     if (ic->ic_state > IEEE80211_S_AUTH && ic->ic_bss != NULL)
         IEEE80211_SEND_MGMT(ic, ic->ic_bss, IEEE80211_FC0_SUBTYPE_DEAUTH, IEEE80211_REASON_AUTH_LEAVE);
-    
-    if (ic->ic_state == IEEE80211_S_ASSOC || ic->ic_state == IEEE80211_S_AUTH)
-        return kIOReturnSuccess;
-    
+
     disassocIsVoluntary = true;
 
     ieee80211_del_ess(ic, nullptr, 0, 1);
     ieee80211_deselect_ess(ic);
 #ifdef USE_APPLE_SUPPLICANT
-    ic->ic_rsn_ie_override[1] = 0;
+    bzero(ic->ic_rsn_ie_override, sizeof(ic->ic_rsn_ie_override));
 #endif
     ic->ic_assoc_status = APPLE80211_STATUS_UNAVAILABLE;
     ic->ic_deauth_reason = APPLE80211_REASON_ASSOC_LEAVING;
-    ieee80211_new_state(ic, IEEE80211_S_SCAN, -1);
+    ic->ic_mgt_timer = 0;
+    if (ic->ic_state > IEEE80211_S_SCAN)
+        ieee80211_new_state(ic, IEEE80211_S_SCAN, -1);
     return kIOReturnSuccess;
 }
 
@@ -1181,6 +1221,10 @@ setSCANCACHE_CLEAR(OSObject *object, struct apple80211req *req)
     //if doing background or active scan, don't free nodes.
     if ((ic->ic_flags & IEEE80211_F_BGSCAN) || (ic->ic_flags & IEEE80211_F_ASCAN))
         return kIOReturnSuccess;
+    if (ic->ic_state == IEEE80211_S_RUN) {
+        ieee80211_iterate_nodes(ic, ieee80211_node_raise_inact, NULL);
+        return kIOReturnSuccess;
+    }
     ieee80211_free_allnodes(ic, 0);
     return kIOReturnSuccess;
 }
@@ -1209,11 +1253,14 @@ eventHandler(struct ieee80211com *ic, int msgCode, void *data)
         case IEEE80211_EVT_STA_DEAUTH:
             interface->postMessage(APPLE80211_M_DEAUTH_RECEIVED);
             break;
-#if 0
         case IEEE80211_EVT_SCAN_DONE:
-            interface->postMessage(APPLE80211_M_SCAN_DONE);
+            if (auto *controller = OSDynamicCast(AirportRTW, ic->ic_ac.ac_if.controller)) {
+                if (controller->fScanPending && controller->scanSource) {
+                    controller->scanSource->setTimeoutMS(10);
+                    controller->scanSource->enable();
+                }
+            }
             break;
-#endif
         default:
             break;
     }
@@ -1366,6 +1413,7 @@ setSCAN_REQ(OSObject *object,
     if (OSDynamicCast(RTWCore, fHalService))
         RTW_DIAGNOSTIC(setProperty("RTW89AppleScanRequestResult", (UInt64)0, 32));
     if (sd->scan_type == APPLE80211_SCAN_TYPE_FAST || sd->scan_type == APPLE80211_SCAN_TYPE_PASSIVE) {
+        fScanPending = true;
         if (scanSource) {
             scanSource->setTimeoutMS(scanDoneDelayMS);
             scanSource->enable();
@@ -1373,8 +1421,16 @@ setSCAN_REQ(OSObject *object,
         return kIOReturnSuccess;
     }
     ieee80211_begin_cache_bgscan(&ic->ic_ac.ac_if);
+    fScanPending = true;
     if (scanSource) {
-        scanSource->setTimeoutMS(scanDoneDelayMS);
+        const bool initialSweepActive =
+            ic->ic_state == IEEE80211_S_SCAN &&
+            ((ic->ic_flags & IEEE80211_F_ASCAN) != 0 || ic->ic_nnodes == 0) &&
+            ic->ic_scan_count == 0;
+        const UInt32 delayMS =
+            ((ic->ic_flags & IEEE80211_F_BGSCAN) || initialSweepActive)
+            ? 8000 : scanDoneDelayMS;
+        scanSource->setTimeoutMS(delayMS);
         scanSource->enable();
     }
     return kIOReturnSuccess;
@@ -1418,8 +1474,16 @@ setSCAN_REQ_MULTIPLE(OSObject *object, struct apple80211_scan_multiple_data *sd)
     if (OSDynamicCast(RTWCore, fHalService))
         RTW_DIAGNOSTIC(setProperty("RTW89AppleScanRequestResult", (UInt64)0, 32));
     ieee80211_begin_cache_bgscan(&ic->ic_ac.ac_if);
+    fScanPending = true;
     if (scanSource) {
-        scanSource->setTimeoutMS(scanDoneDelayMS);
+        const bool initialSweepActive =
+            ic->ic_state == IEEE80211_S_SCAN &&
+            ((ic->ic_flags & IEEE80211_F_ASCAN) != 0 || ic->ic_nnodes == 0) &&
+            ic->ic_scan_count == 0;
+        const UInt32 delayMS =
+            ((ic->ic_flags & IEEE80211_F_BGSCAN) || initialSweepActive)
+            ? 8000 : scanDoneDelayMS;
+        scanSource->setTimeoutMS(delayMS);
         scanSource->enable();
     }
     return kIOReturnSuccess;
@@ -1623,8 +1687,11 @@ getLINK_CHANGED_EVENT_DATA(OSObject *object, struct apple80211_link_changed_even
     if (ed->isLinkDown) {
         ed->voluntary = disassocIsVoluntary;
         ed->reason = APPLE80211_LINK_DOWN_REASON_DEAUTH;
-    } else
+    } else if (ic->ic_bss != NULL) {
         ed->rssi = -(0 - RTW_MIN_DBM - ic->ic_bss->ni_rssi);
+    } else {
+        ed->rssi = RTW_MIN_DBM;
+    }
     XYLog("Link %s, reason: %d, voluntary: %d\n", ed->isLinkDown ? "down" : "up", ed->reason, ed->voluntary);
     return kIOReturnSuccess;
 }

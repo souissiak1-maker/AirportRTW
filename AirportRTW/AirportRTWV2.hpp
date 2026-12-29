@@ -212,6 +212,7 @@ public:
     uint8_t power_state;
     struct ieee80211_node *fNextNodeToSend;
     bool fScanResultWrapping;
+    bool fScanPending {false};
     IOTimerEventSource *scanSource;
     
     u_int32_t current_authtype_lower;
@@ -225,6 +226,7 @@ public:
     thread_call_t powerOnThreadCall;
     thread_call_t powerOffThreadCall;
     UInt32 pmPowerState;
+    volatile UInt32 pmRequestedPowerState {kPowerStateOn};
     IOService *pmPolicyMaker;
     UInt8 pmPCICapPtr;
     bool magicPacketEnabled;

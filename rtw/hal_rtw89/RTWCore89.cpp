@@ -232,9 +232,9 @@ IOReturn RTWCore89::enable(IONetworkInterface *interface)
         return kIOReturnNotReady;
     if (sc.sc_flags & RTW89_FLAG_ENABLED)
         return kIOReturnSuccess;
-#ifdef AIRPORT_WCL
     if (!rtw89LinuxSetMacAddress(&linuxContext, sc.sc_ic.ic_myaddr))
         return kIOReturnBadArgument;
+#ifdef AIRPORT_WCL
     if (sc.sc_ic.ic_event_handler)
         sc.sc_ic.ic_event_handler(&sc.sc_ic, IEEE80211_EVT_DRIVER_RESET_BEGIN, nullptr);
 #endif
@@ -257,12 +257,12 @@ IOReturn RTWCore89::enable(IONetworkInterface *interface)
     /* AirportRTW rejects scan requests while net80211 remains in INIT.
      * Intel HALs enter the initial scan after their hardware init task; do
      * the same once RTW89 is powered and able to change channels. */
+    if (sc.sc_ic.ic_hecaps)
+        sc.sc_ic.ic_flags |= IEEE80211_F_HEON;
 #ifdef AIRPORT_WCL
     // The native frontend owns association; an initial discovery must never
     // select a cached network before it submits a join request.
     sc.sc_ic.ic_flags &= ~IEEE80211_F_AUTO_JOIN;
-    if (sc.sc_ic.ic_hecaps)
-        sc.sc_ic.ic_flags |= IEEE80211_F_HEON;
     if (sc.sc_ic.ic_event_handler)
         sc.sc_ic.ic_event_handler(&sc.sc_ic, IEEE80211_EVT_DRIVER_READY, nullptr);
 #else
@@ -289,9 +289,9 @@ IOReturn RTWCore89::disable(IONetworkInterface *interface)
     sc.sc_sta = nullptr;
     sc.sc_flags &= ~(RTW89_FLAG_ENABLED | RTW89_FLAG_SCANNING |
                      RTW89_FLAG_FW_RUNNING | RTW89_FLAG_INTERFACE);
-#ifdef AIRPORT_WCL
     if (scanDwellTimer)
         scanDwellTimer->cancelTimeout();
+#ifdef AIRPORT_WCL
     if (sc.sc_ic.ic_event_handler)
         sc.sc_ic.ic_event_handler(&sc.sc_ic, IEEE80211_EVT_DRIVER_STOPPED, nullptr);
 #endif
@@ -627,6 +627,26 @@ void RTWCore89::watchdog(struct _ifnet *ifp)
             owner->associationRecoveryAttemptActive = 0;
         }
     }
+#ifndef AIRPORT_WCL
+    if ((sc->sc_ic.ic_state == IEEE80211_S_AUTH ||
+         sc->sc_ic.ic_state == IEEE80211_S_ASSOC) &&
+        sc->sc_ic.ic_mgt_timer > 0 && owner->getMainCommandGate()) {
+        owner->getMainCommandGate()->runAction(
+            [](OSObject *, void *arg0, void *, void *, void *) -> IOReturn {
+                auto *hal = static_cast<struct rtw89_softc *>(arg0);
+                if ((hal->sc_flags & RTW89_FLAG_ENABLED) &&
+                    (hal->sc_ic.ic_state == IEEE80211_S_AUTH ||
+                     hal->sc_ic.ic_state == IEEE80211_S_ASSOC)) {
+                    ieee80211_watchdog(&hal->sc_ic.ic_if);
+                }
+                return kIOReturnSuccess;
+            },
+            sc);
+    } else if (sc->sc_ic.ic_state == IEEE80211_S_RUN &&
+               !(sc->sc_ic.ic_flags & IEEE80211_F_BGSCAN)) {
+        sc->sc_ic.ic_mgt_timer = 0;
+    }
+#endif
 #if RTW_DIAGNOSTICS
     IOEthernetController *controller = owner->getController();
     if (!controller)
