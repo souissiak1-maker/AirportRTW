@@ -800,318 +800,30 @@
 		55F614EF7545F5692B4BB4B1 /* RTWCore89.cpp in Sources */ = {isa = PBXBuildFile; fileRef = E492786407CA2D19603227AE /* RTWCore89.cpp */; };
 		9C5148DE531256CFA37555D6 /* Rtw89LinuxBridge.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A3B0AEFC852BE8B8E4F2517B /* Rtw89LinuxBridge.cpp */; };
 		02B6ABA0A18553E0E29FAA25 /* Rtw89PciTransport.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CBF678ACAE6C9B8EA2717480 /* Rtw89PciTransport.cpp */; };
-		D9EBFFDFC87C65E5827B3ABF /* fw_blobs89.c in Sources */ = {isa = PBXBuildFile; fileRef = B5095A0234873394B56C5F95 /* fw_blobs89.c */; };
-		184B66E6B82A3A0BDC18A0F2 /* rtw88_compat.c in Sources */ = {isa = PBXBuildFile; fileRef = A9EBDB5A7314276AB90575CA /* rtw88_compat.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		FA43F6E751AE38C3F23D2F76 /* rtw88_firmware.c in Sources */ = {isa = PBXBuildFile; fileRef = 815728D790EC4864FA947353 /* rtw88_firmware.c */; };
-		64FF1EEA8AA7B976B69CDAA7 /* rtw89_compat.c in Sources */ = {isa = PBXBuildFile; fileRef = 563879B1B577C35A2C772BB3 /* rtw89_compat.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		E93D4CE1D648A767F5AB29F8 /* Senmiko.c in Sources */ = {isa = PBXBuildFile; fileRef = 781164A829BDA1B77BB83568 /* Senmiko.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		3916B81B51BCB3AC47E1E2FA /* acpi.c in Sources */ = {isa = PBXBuildFile; fileRef = 2245FF983EC014C3B8661B15 /* acpi.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		AD78DA32CF898EF907467C19 /* cam.c in Sources */ = {isa = PBXBuildFile; fileRef = A8A35FC77D5C5DB0BAD738BD /* cam.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		B0913C8C4BE0AD2B013EE143 /* chan.c in Sources */ = {isa = PBXBuildFile; fileRef = 50FACEA667104E9FB9E769A6 /* chan.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		80C3503016B6012E32375D13 /* coex.c in Sources */ = {isa = PBXBuildFile; fileRef = A1895B4F35F787A10CBDFA99 /* coex.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		794665AE96F2C1B974F26DEC /* core.c in Sources */ = {isa = PBXBuildFile; fileRef = 208E9BEBD93A3F3574DA3D26 /* core.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		80EBE82055ACAAEBC1B357F8 /* debug.c in Sources */ = {isa = PBXBuildFile; fileRef = 017DF6367F54B646B95FA7E8 /* debug.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		7F7B17D5273BB1E53ECF2EE6 /* efuse.c in Sources */ = {isa = PBXBuildFile; fileRef = 8F23390E434DB3609B5D33FF /* efuse.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		86F125741A78815ED859E4D5 /* efuse_be.c in Sources */ = {isa = PBXBuildFile; fileRef = EAE7FFDD483085737B953E4E /* efuse_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		C6D1C5D62E9C5356F5B91FE5 /* fw.c in Sources */ = {isa = PBXBuildFile; fileRef = 978ABD7043CBE62BFFB89D7F /* fw.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		9A3DF50334776AC7DC8C162D /* mac.c in Sources */ = {isa = PBXBuildFile; fileRef = 7BCAA9874267DA50962E325C /* mac.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		6D8FEBFF53395ED0C1F8F709 /* mac80211.c in Sources */ = {isa = PBXBuildFile; fileRef = 62AAEC8CD0165A65F459FDD7 /* mac80211.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		907E65D1CFFEA03EC1018DA3 /* mac_be.c in Sources */ = {isa = PBXBuildFile; fileRef = 4BE9F1BA7C0A562122EB1D4C /* mac_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		479E29DC6FF88D444AC0C8AD /* pci.c in Sources */ = {isa = PBXBuildFile; fileRef = 144845A81237F03405FAFEC1 /* pci.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		6A92A4EF8567B1DABCE48002 /* pci_be.c in Sources */ = {isa = PBXBuildFile; fileRef = D4198BDFA6FFE1254A062299 /* pci_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		32E89EC7E8C0D7E47BE32B71 /* phy.c in Sources */ = {isa = PBXBuildFile; fileRef = ECE2A23E262870BB780C6A56 /* phy.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		0294F4C6C80A6800DB1C7B0A /* phy_be.c in Sources */ = {isa = PBXBuildFile; fileRef = DDBEB17943D2D346B9DBC35E /* phy_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		4B128D0D9DF22DAFC09D96CF /* ps.c in Sources */ = {isa = PBXBuildFile; fileRef = BC6613E35B61F73851EEBBC7 /* ps.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		37977A61DDEF3865C4BE2028 /* regd.c in Sources */ = {isa = PBXBuildFile; fileRef = 4441B995C85E1C970FA5BCA1 /* regd.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		A3C74ECBFF8D435C6AA0C233 /* rtw8852a.c in Sources */ = {isa = PBXBuildFile; fileRef = F66FAB5007117F5A23F61E60 /* rtw8852a.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		BCE58E9F80A562A424CFEEF7 /* rtw8852a_rfk.c in Sources */ = {isa = PBXBuildFile; fileRef = C340522EF286FF074D00667A /* rtw8852a_rfk.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		83B9BBD3B3C3BAAD4B00EF72 /* rtw8852a_rfk_table.c in Sources */ = {isa = PBXBuildFile; fileRef = 669C63B84F2477ABD56409A5 /* rtw8852a_rfk_table.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		391FDEE3EA1305D4685C9172 /* rtw8852a_table.c in Sources */ = {isa = PBXBuildFile; fileRef = 1BEE76A7D5BFB5DBA334E778 /* rtw8852a_table.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		B29819E446D72B487CDC3419 /* rtw8852ae.c in Sources */ = {isa = PBXBuildFile; fileRef = E013C01FE735FDC4DB60821E /* rtw8852ae.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		A6C061E40BF74840A9A7F78A /* sar.c in Sources */ = {isa = PBXBuildFile; fileRef = 27ABA1A87C90D0D29B3D058F /* sar.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		ED8417BFE3E89C9548E902E1 /* ser.c in Sources */ = {isa = PBXBuildFile; fileRef = 36945556B12C57A61E294743 /* ser.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		A5E884963090B53D031F1196 /* util.c in Sources */ = {isa = PBXBuildFile; fileRef = 9D6293E74769FFA90E8FB1CC /* util.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		A90DD8E8231AEA63617F889A /* wow.c in Sources */ = {isa = PBXBuildFile; fileRef = 415126AC9B02715679EA30CC /* wow.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
 		10673B4712F96BA1967DAADB /* RTWCore89.cpp in Sources */ = {isa = PBXBuildFile; fileRef = E492786407CA2D19603227AE /* RTWCore89.cpp */; };
 		7A72243A686EDEC2ABBD923B /* Rtw89LinuxBridge.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A3B0AEFC852BE8B8E4F2517B /* Rtw89LinuxBridge.cpp */; };
 		1EC41A877C9F3FF6593F4D53 /* Rtw89PciTransport.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CBF678ACAE6C9B8EA2717480 /* Rtw89PciTransport.cpp */; };
-		C991C3A0AE070C5F4137483B /* fw_blobs89.c in Sources */ = {isa = PBXBuildFile; fileRef = B5095A0234873394B56C5F95 /* fw_blobs89.c */; };
-		F5C90C9F9C4F5CC495C73B06 /* rtw88_compat.c in Sources */ = {isa = PBXBuildFile; fileRef = A9EBDB5A7314276AB90575CA /* rtw88_compat.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		A8322EC470F29F8BA4F2B3CB /* rtw88_firmware.c in Sources */ = {isa = PBXBuildFile; fileRef = 815728D790EC4864FA947353 /* rtw88_firmware.c */; };
-		DB1BE7B802F2421E9FAA5016 /* rtw89_compat.c in Sources */ = {isa = PBXBuildFile; fileRef = 563879B1B577C35A2C772BB3 /* rtw89_compat.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		6AFA801FF79CAF1A988F9A68 /* Senmiko.c in Sources */ = {isa = PBXBuildFile; fileRef = 781164A829BDA1B77BB83568 /* Senmiko.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		B625E60176313034B18A8189 /* acpi.c in Sources */ = {isa = PBXBuildFile; fileRef = 2245FF983EC014C3B8661B15 /* acpi.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		A896DE2FB4ACD10F31D81E89 /* cam.c in Sources */ = {isa = PBXBuildFile; fileRef = A8A35FC77D5C5DB0BAD738BD /* cam.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		78EFB1F00DCB4FA8CB78A29E /* chan.c in Sources */ = {isa = PBXBuildFile; fileRef = 50FACEA667104E9FB9E769A6 /* chan.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		A1405057ED19F4F940A92EB1 /* coex.c in Sources */ = {isa = PBXBuildFile; fileRef = A1895B4F35F787A10CBDFA99 /* coex.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		D125E5DE7FA7CC0BAB8BCDE9 /* core.c in Sources */ = {isa = PBXBuildFile; fileRef = 208E9BEBD93A3F3574DA3D26 /* core.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		E6E9FF461F966A3793F119C0 /* debug.c in Sources */ = {isa = PBXBuildFile; fileRef = 017DF6367F54B646B95FA7E8 /* debug.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		545BADA3E5C34273B8DB02F2 /* efuse.c in Sources */ = {isa = PBXBuildFile; fileRef = 8F23390E434DB3609B5D33FF /* efuse.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		6723191A3FF1E132593C55B1 /* efuse_be.c in Sources */ = {isa = PBXBuildFile; fileRef = EAE7FFDD483085737B953E4E /* efuse_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		61721ABADE02734C78017232 /* fw.c in Sources */ = {isa = PBXBuildFile; fileRef = 978ABD7043CBE62BFFB89D7F /* fw.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		256B4F00D2F495B05359F235 /* mac.c in Sources */ = {isa = PBXBuildFile; fileRef = 7BCAA9874267DA50962E325C /* mac.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		1FA66736B06956396625E9F1 /* mac80211.c in Sources */ = {isa = PBXBuildFile; fileRef = 62AAEC8CD0165A65F459FDD7 /* mac80211.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		DC0AC63EB4FC84D38EA7F8E1 /* mac_be.c in Sources */ = {isa = PBXBuildFile; fileRef = 4BE9F1BA7C0A562122EB1D4C /* mac_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		0709E1669185D5A64D65B91B /* pci.c in Sources */ = {isa = PBXBuildFile; fileRef = 144845A81237F03405FAFEC1 /* pci.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		C7AFE0854070B5A1019EDF9C /* pci_be.c in Sources */ = {isa = PBXBuildFile; fileRef = D4198BDFA6FFE1254A062299 /* pci_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		DD8300AAFDC3B6E175F5CC71 /* phy.c in Sources */ = {isa = PBXBuildFile; fileRef = ECE2A23E262870BB780C6A56 /* phy.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		B6CC0298D78EC2EF5B52C7E2 /* phy_be.c in Sources */ = {isa = PBXBuildFile; fileRef = DDBEB17943D2D346B9DBC35E /* phy_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		81C2ABBE704B4583D6E2B308 /* ps.c in Sources */ = {isa = PBXBuildFile; fileRef = BC6613E35B61F73851EEBBC7 /* ps.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		C19C48E1895681950FC5847E /* regd.c in Sources */ = {isa = PBXBuildFile; fileRef = 4441B995C85E1C970FA5BCA1 /* regd.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		FD7976C9C139A3CE35ED18B1 /* rtw8852a.c in Sources */ = {isa = PBXBuildFile; fileRef = F66FAB5007117F5A23F61E60 /* rtw8852a.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		6716CD9C9EC43523676F78B0 /* rtw8852a_rfk.c in Sources */ = {isa = PBXBuildFile; fileRef = C340522EF286FF074D00667A /* rtw8852a_rfk.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		19D1651B3D67AE0A1E3D0751 /* rtw8852a_rfk_table.c in Sources */ = {isa = PBXBuildFile; fileRef = 669C63B84F2477ABD56409A5 /* rtw8852a_rfk_table.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		EBDAD87867B965B8E0FCD2D7 /* rtw8852a_table.c in Sources */ = {isa = PBXBuildFile; fileRef = 1BEE76A7D5BFB5DBA334E778 /* rtw8852a_table.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		F2549C3736CEA64642A91C46 /* rtw8852ae.c in Sources */ = {isa = PBXBuildFile; fileRef = E013C01FE735FDC4DB60821E /* rtw8852ae.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		757B6A50E3FFDF6DAE8A26AF /* sar.c in Sources */ = {isa = PBXBuildFile; fileRef = 27ABA1A87C90D0D29B3D058F /* sar.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		89205409CE8D7231AB9C5214 /* ser.c in Sources */ = {isa = PBXBuildFile; fileRef = 36945556B12C57A61E294743 /* ser.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		FA87BB16CA0FEE73AFB7FC48 /* util.c in Sources */ = {isa = PBXBuildFile; fileRef = 9D6293E74769FFA90E8FB1CC /* util.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		314A174690D775D359EEC9D6 /* wow.c in Sources */ = {isa = PBXBuildFile; fileRef = 415126AC9B02715679EA30CC /* wow.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
 		90E26B017F69738A768EBB3C /* RTWCore89.cpp in Sources */ = {isa = PBXBuildFile; fileRef = E492786407CA2D19603227AE /* RTWCore89.cpp */; };
 		3EE2A33532DC686153DE55DD /* Rtw89LinuxBridge.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A3B0AEFC852BE8B8E4F2517B /* Rtw89LinuxBridge.cpp */; };
 		99D4174D1F7DADF9B15C405D /* Rtw89PciTransport.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CBF678ACAE6C9B8EA2717480 /* Rtw89PciTransport.cpp */; };
-		712DAFB159EE8D2829874051 /* fw_blobs89.c in Sources */ = {isa = PBXBuildFile; fileRef = B5095A0234873394B56C5F95 /* fw_blobs89.c */; };
-		17E53A374183A8E805F30040 /* rtw88_compat.c in Sources */ = {isa = PBXBuildFile; fileRef = A9EBDB5A7314276AB90575CA /* rtw88_compat.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		CE972097EC48C5E9A58168F6 /* rtw88_firmware.c in Sources */ = {isa = PBXBuildFile; fileRef = 815728D790EC4864FA947353 /* rtw88_firmware.c */; };
-		48E550A85EB9556196AA5C16 /* rtw89_compat.c in Sources */ = {isa = PBXBuildFile; fileRef = 563879B1B577C35A2C772BB3 /* rtw89_compat.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		1A52D985F82E510761737425 /* Senmiko.c in Sources */ = {isa = PBXBuildFile; fileRef = 781164A829BDA1B77BB83568 /* Senmiko.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		EF8BB62781A9A2AE03C90CF8 /* acpi.c in Sources */ = {isa = PBXBuildFile; fileRef = 2245FF983EC014C3B8661B15 /* acpi.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		808C210E5515591CEC843B47 /* cam.c in Sources */ = {isa = PBXBuildFile; fileRef = A8A35FC77D5C5DB0BAD738BD /* cam.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		DFBEF152D1AD6AEB8DE880EE /* chan.c in Sources */ = {isa = PBXBuildFile; fileRef = 50FACEA667104E9FB9E769A6 /* chan.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		AD951E6EDF69D778CCC9EAC3 /* coex.c in Sources */ = {isa = PBXBuildFile; fileRef = A1895B4F35F787A10CBDFA99 /* coex.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		BC247101B19EFEF5AE529898 /* core.c in Sources */ = {isa = PBXBuildFile; fileRef = 208E9BEBD93A3F3574DA3D26 /* core.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		14614FE6B02E237DF4D7A89C /* debug.c in Sources */ = {isa = PBXBuildFile; fileRef = 017DF6367F54B646B95FA7E8 /* debug.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		8AEBA985C25D661F4F0BACDC /* efuse.c in Sources */ = {isa = PBXBuildFile; fileRef = 8F23390E434DB3609B5D33FF /* efuse.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		165B43E441882196536BF44E /* efuse_be.c in Sources */ = {isa = PBXBuildFile; fileRef = EAE7FFDD483085737B953E4E /* efuse_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		2D1BCFD487F12333A73050E1 /* fw.c in Sources */ = {isa = PBXBuildFile; fileRef = 978ABD7043CBE62BFFB89D7F /* fw.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		FAE734296BE15D6742AF9A18 /* mac.c in Sources */ = {isa = PBXBuildFile; fileRef = 7BCAA9874267DA50962E325C /* mac.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		0A04FFB31BBFED8EBC4CDD8F /* mac80211.c in Sources */ = {isa = PBXBuildFile; fileRef = 62AAEC8CD0165A65F459FDD7 /* mac80211.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		90001366164406ABAF510B3E /* mac_be.c in Sources */ = {isa = PBXBuildFile; fileRef = 4BE9F1BA7C0A562122EB1D4C /* mac_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		89D55FA57CC7891E18E8F877 /* pci.c in Sources */ = {isa = PBXBuildFile; fileRef = 144845A81237F03405FAFEC1 /* pci.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		0BE094214A232D4E6053D739 /* pci_be.c in Sources */ = {isa = PBXBuildFile; fileRef = D4198BDFA6FFE1254A062299 /* pci_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		F9A76F61450A839981071B2D /* phy.c in Sources */ = {isa = PBXBuildFile; fileRef = ECE2A23E262870BB780C6A56 /* phy.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		AECBEE865FE8E9F353F83490 /* phy_be.c in Sources */ = {isa = PBXBuildFile; fileRef = DDBEB17943D2D346B9DBC35E /* phy_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		2254E20F32FB7EC69DD35C7B /* ps.c in Sources */ = {isa = PBXBuildFile; fileRef = BC6613E35B61F73851EEBBC7 /* ps.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		148BE86BB38EEAF69FAACC92 /* regd.c in Sources */ = {isa = PBXBuildFile; fileRef = 4441B995C85E1C970FA5BCA1 /* regd.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		A8AF9B50F93758092D59059E /* rtw8852a.c in Sources */ = {isa = PBXBuildFile; fileRef = F66FAB5007117F5A23F61E60 /* rtw8852a.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		D53759F2A24EA8A5A4F36BE0 /* rtw8852a_rfk.c in Sources */ = {isa = PBXBuildFile; fileRef = C340522EF286FF074D00667A /* rtw8852a_rfk.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		A7D2788B0552A9F9627466E2 /* rtw8852a_rfk_table.c in Sources */ = {isa = PBXBuildFile; fileRef = 669C63B84F2477ABD56409A5 /* rtw8852a_rfk_table.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		A7A0AC1448F35B9E21DF5C9C /* rtw8852a_table.c in Sources */ = {isa = PBXBuildFile; fileRef = 1BEE76A7D5BFB5DBA334E778 /* rtw8852a_table.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		AA93A4BCC794091B61513900 /* rtw8852ae.c in Sources */ = {isa = PBXBuildFile; fileRef = E013C01FE735FDC4DB60821E /* rtw8852ae.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		4A82D885D2463A1D74DAD084 /* sar.c in Sources */ = {isa = PBXBuildFile; fileRef = 27ABA1A87C90D0D29B3D058F /* sar.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		4B53C99745D74E5BAF33AA9C /* ser.c in Sources */ = {isa = PBXBuildFile; fileRef = 36945556B12C57A61E294743 /* ser.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		EC04488A3188F46AF42747D8 /* util.c in Sources */ = {isa = PBXBuildFile; fileRef = 9D6293E74769FFA90E8FB1CC /* util.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		6082B47A11A302A5EEA20363 /* wow.c in Sources */ = {isa = PBXBuildFile; fileRef = 415126AC9B02715679EA30CC /* wow.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
 		D720D1BDFB6833C4BC4CB005 /* RTWCore89.cpp in Sources */ = {isa = PBXBuildFile; fileRef = E492786407CA2D19603227AE /* RTWCore89.cpp */; };
 		075730A11D2387C299C47A3E /* Rtw89LinuxBridge.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A3B0AEFC852BE8B8E4F2517B /* Rtw89LinuxBridge.cpp */; };
 		5017A2540C77A38CC44BA07C /* Rtw89PciTransport.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CBF678ACAE6C9B8EA2717480 /* Rtw89PciTransport.cpp */; };
-		20E207BFBA25E283BD2B2D80 /* fw_blobs89.c in Sources */ = {isa = PBXBuildFile; fileRef = B5095A0234873394B56C5F95 /* fw_blobs89.c */; };
-		29AF3FFC07BB1F8105AA821B /* rtw88_compat.c in Sources */ = {isa = PBXBuildFile; fileRef = A9EBDB5A7314276AB90575CA /* rtw88_compat.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		F1FF4898F29D0DE98354BD8F /* rtw88_firmware.c in Sources */ = {isa = PBXBuildFile; fileRef = 815728D790EC4864FA947353 /* rtw88_firmware.c */; };
-		991CDAAAAE62AD70E9664035 /* rtw89_compat.c in Sources */ = {isa = PBXBuildFile; fileRef = 563879B1B577C35A2C772BB3 /* rtw89_compat.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		A68522AFEC9CC29BBDCC199C /* Senmiko.c in Sources */ = {isa = PBXBuildFile; fileRef = 781164A829BDA1B77BB83568 /* Senmiko.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		0DF0F13CEC5D3C2A86D50D7C /* acpi.c in Sources */ = {isa = PBXBuildFile; fileRef = 2245FF983EC014C3B8661B15 /* acpi.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		2E92FAE48C5BEC7887047140 /* cam.c in Sources */ = {isa = PBXBuildFile; fileRef = A8A35FC77D5C5DB0BAD738BD /* cam.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		564DA440D15826EE58C39CC9 /* chan.c in Sources */ = {isa = PBXBuildFile; fileRef = 50FACEA667104E9FB9E769A6 /* chan.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		F22EABF4BE30706A08364167 /* coex.c in Sources */ = {isa = PBXBuildFile; fileRef = A1895B4F35F787A10CBDFA99 /* coex.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		C1C9C896E59D5715FF28D843 /* core.c in Sources */ = {isa = PBXBuildFile; fileRef = 208E9BEBD93A3F3574DA3D26 /* core.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		1DC5316B2DFAF05E8569D578 /* debug.c in Sources */ = {isa = PBXBuildFile; fileRef = 017DF6367F54B646B95FA7E8 /* debug.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		A4CE214E924FA9CF682887D6 /* efuse.c in Sources */ = {isa = PBXBuildFile; fileRef = 8F23390E434DB3609B5D33FF /* efuse.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		FBA74B9AC203AD6D973887EF /* efuse_be.c in Sources */ = {isa = PBXBuildFile; fileRef = EAE7FFDD483085737B953E4E /* efuse_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		E9BE5191E274E30B5996F6A1 /* fw.c in Sources */ = {isa = PBXBuildFile; fileRef = 978ABD7043CBE62BFFB89D7F /* fw.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		608BE6A8149950FC1EA64E40 /* mac.c in Sources */ = {isa = PBXBuildFile; fileRef = 7BCAA9874267DA50962E325C /* mac.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		6D5FDDB3D18ABE86EA3A9B2D /* mac80211.c in Sources */ = {isa = PBXBuildFile; fileRef = 62AAEC8CD0165A65F459FDD7 /* mac80211.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		BBF3AD577B01B57BC14EBE5D /* mac_be.c in Sources */ = {isa = PBXBuildFile; fileRef = 4BE9F1BA7C0A562122EB1D4C /* mac_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		F9531CC4A117C1326587058B /* pci.c in Sources */ = {isa = PBXBuildFile; fileRef = 144845A81237F03405FAFEC1 /* pci.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		636B761C20A7462BD3F1CED8 /* pci_be.c in Sources */ = {isa = PBXBuildFile; fileRef = D4198BDFA6FFE1254A062299 /* pci_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		EF127D0A5DEB06F3FBC43606 /* phy.c in Sources */ = {isa = PBXBuildFile; fileRef = ECE2A23E262870BB780C6A56 /* phy.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		9431DF6DD92B0CBC111BCA99 /* phy_be.c in Sources */ = {isa = PBXBuildFile; fileRef = DDBEB17943D2D346B9DBC35E /* phy_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		1F29EF45DF12E7AE2683B66A /* ps.c in Sources */ = {isa = PBXBuildFile; fileRef = BC6613E35B61F73851EEBBC7 /* ps.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		F86A2CD0920109CD1292551B /* regd.c in Sources */ = {isa = PBXBuildFile; fileRef = 4441B995C85E1C970FA5BCA1 /* regd.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		2BB9106F3727797FB05D5F97 /* rtw8852a.c in Sources */ = {isa = PBXBuildFile; fileRef = F66FAB5007117F5A23F61E60 /* rtw8852a.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		AF1CE406BE927BCBF8F143B0 /* rtw8852a_rfk.c in Sources */ = {isa = PBXBuildFile; fileRef = C340522EF286FF074D00667A /* rtw8852a_rfk.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		53AB16B051AEA9F68CD7C9A7 /* rtw8852a_rfk_table.c in Sources */ = {isa = PBXBuildFile; fileRef = 669C63B84F2477ABD56409A5 /* rtw8852a_rfk_table.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		DF4C88141DF8FE6464BF1976 /* rtw8852a_table.c in Sources */ = {isa = PBXBuildFile; fileRef = 1BEE76A7D5BFB5DBA334E778 /* rtw8852a_table.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		750F5473FBB5296C00CC663C /* rtw8852ae.c in Sources */ = {isa = PBXBuildFile; fileRef = E013C01FE735FDC4DB60821E /* rtw8852ae.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		7B78A41FCE68FFF8315D5558 /* sar.c in Sources */ = {isa = PBXBuildFile; fileRef = 27ABA1A87C90D0D29B3D058F /* sar.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		8A834FBF99CF3ABEB13C70C1 /* ser.c in Sources */ = {isa = PBXBuildFile; fileRef = 36945556B12C57A61E294743 /* ser.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		9CEBC9DEFF0F580F1D411142 /* util.c in Sources */ = {isa = PBXBuildFile; fileRef = 9D6293E74769FFA90E8FB1CC /* util.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		4D63805C5CC52FADE3B2766D /* wow.c in Sources */ = {isa = PBXBuildFile; fileRef = 415126AC9B02715679EA30CC /* wow.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
 		BD49DBE0A1E24FB591A113EB /* RTWCore89.cpp in Sources */ = {isa = PBXBuildFile; fileRef = E492786407CA2D19603227AE /* RTWCore89.cpp */; };
 		742C0ACC5AB7001FE82E4267 /* Rtw89LinuxBridge.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A3B0AEFC852BE8B8E4F2517B /* Rtw89LinuxBridge.cpp */; };
 		DF18DBF599FBB5E54BD8F97B /* Rtw89PciTransport.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CBF678ACAE6C9B8EA2717480 /* Rtw89PciTransport.cpp */; };
-		5291A7870F1FBF21ED99BAD2 /* fw_blobs89.c in Sources */ = {isa = PBXBuildFile; fileRef = B5095A0234873394B56C5F95 /* fw_blobs89.c */; };
-		483829846B5542E5A59F101C /* rtw88_compat.c in Sources */ = {isa = PBXBuildFile; fileRef = A9EBDB5A7314276AB90575CA /* rtw88_compat.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		C09987F481FF99016E396CE2 /* rtw88_firmware.c in Sources */ = {isa = PBXBuildFile; fileRef = 815728D790EC4864FA947353 /* rtw88_firmware.c */; };
-		F0D6AEA82A9E5560972D5D08 /* rtw89_compat.c in Sources */ = {isa = PBXBuildFile; fileRef = 563879B1B577C35A2C772BB3 /* rtw89_compat.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		38ADCB516F7EAD9A72635174 /* Senmiko.c in Sources */ = {isa = PBXBuildFile; fileRef = 781164A829BDA1B77BB83568 /* Senmiko.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		3CFA087CEE36D85BBFF838DB /* acpi.c in Sources */ = {isa = PBXBuildFile; fileRef = 2245FF983EC014C3B8661B15 /* acpi.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		C0B318186F37AD695F721F36 /* cam.c in Sources */ = {isa = PBXBuildFile; fileRef = A8A35FC77D5C5DB0BAD738BD /* cam.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		7C3760ECFBA90563E4444DFD /* chan.c in Sources */ = {isa = PBXBuildFile; fileRef = 50FACEA667104E9FB9E769A6 /* chan.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		9862BBDE72533DE3C603BE64 /* coex.c in Sources */ = {isa = PBXBuildFile; fileRef = A1895B4F35F787A10CBDFA99 /* coex.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		07555E4B12B3BCEF729F8777 /* core.c in Sources */ = {isa = PBXBuildFile; fileRef = 208E9BEBD93A3F3574DA3D26 /* core.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		EA24177DF6A9D7D45A469606 /* debug.c in Sources */ = {isa = PBXBuildFile; fileRef = 017DF6367F54B646B95FA7E8 /* debug.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		4F6EDF5623B1D4481C04778A /* efuse.c in Sources */ = {isa = PBXBuildFile; fileRef = 8F23390E434DB3609B5D33FF /* efuse.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		C2971BA347CC9BBFBE4430F4 /* efuse_be.c in Sources */ = {isa = PBXBuildFile; fileRef = EAE7FFDD483085737B953E4E /* efuse_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		E437FBB58A94536A0A01B5B3 /* fw.c in Sources */ = {isa = PBXBuildFile; fileRef = 978ABD7043CBE62BFFB89D7F /* fw.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		0AAA3AE41C6E1A86BE931828 /* mac.c in Sources */ = {isa = PBXBuildFile; fileRef = 7BCAA9874267DA50962E325C /* mac.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		E0298318B279970AE802DD4E /* mac80211.c in Sources */ = {isa = PBXBuildFile; fileRef = 62AAEC8CD0165A65F459FDD7 /* mac80211.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		D184ADAE29DF54B4FF174DF8 /* mac_be.c in Sources */ = {isa = PBXBuildFile; fileRef = 4BE9F1BA7C0A562122EB1D4C /* mac_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		BC0DE9086E4A32B5F3B73141 /* pci.c in Sources */ = {isa = PBXBuildFile; fileRef = 144845A81237F03405FAFEC1 /* pci.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		91478457B4FA2C5BCEDAE663 /* pci_be.c in Sources */ = {isa = PBXBuildFile; fileRef = D4198BDFA6FFE1254A062299 /* pci_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		C0366C0A7FAECEC433A32157 /* phy.c in Sources */ = {isa = PBXBuildFile; fileRef = ECE2A23E262870BB780C6A56 /* phy.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		DE7646C8043BFAF8D3FC188D /* phy_be.c in Sources */ = {isa = PBXBuildFile; fileRef = DDBEB17943D2D346B9DBC35E /* phy_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		440BD9DE0B9732AB14D0CC0E /* ps.c in Sources */ = {isa = PBXBuildFile; fileRef = BC6613E35B61F73851EEBBC7 /* ps.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		7FEEF3AA72C8A7066E7E7D63 /* regd.c in Sources */ = {isa = PBXBuildFile; fileRef = 4441B995C85E1C970FA5BCA1 /* regd.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		6895F3148DADE491C3C10784 /* rtw8852a.c in Sources */ = {isa = PBXBuildFile; fileRef = F66FAB5007117F5A23F61E60 /* rtw8852a.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		2A79B0FCAB21C7C09D941121 /* rtw8852a_rfk.c in Sources */ = {isa = PBXBuildFile; fileRef = C340522EF286FF074D00667A /* rtw8852a_rfk.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		66366F2B94CC20827657AD58 /* rtw8852a_rfk_table.c in Sources */ = {isa = PBXBuildFile; fileRef = 669C63B84F2477ABD56409A5 /* rtw8852a_rfk_table.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		6D32ED6BEFD70509A538862C /* rtw8852a_table.c in Sources */ = {isa = PBXBuildFile; fileRef = 1BEE76A7D5BFB5DBA334E778 /* rtw8852a_table.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		3D67E1CE73F6F0C7E9495E77 /* rtw8852ae.c in Sources */ = {isa = PBXBuildFile; fileRef = E013C01FE735FDC4DB60821E /* rtw8852ae.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		FCC4D71B9D986454DC963AB5 /* sar.c in Sources */ = {isa = PBXBuildFile; fileRef = 27ABA1A87C90D0D29B3D058F /* sar.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		9D720E36A5D79A0BDAC32AF5 /* ser.c in Sources */ = {isa = PBXBuildFile; fileRef = 36945556B12C57A61E294743 /* ser.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		0DA327832AD1E91C2E3B12C5 /* util.c in Sources */ = {isa = PBXBuildFile; fileRef = 9D6293E74769FFA90E8FB1CC /* util.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		338421D51781CB806B959C87 /* wow.c in Sources */ = {isa = PBXBuildFile; fileRef = 415126AC9B02715679EA30CC /* wow.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
 		504BD0075677FE0F6ECD2EBB /* RTWCore89.cpp in Sources */ = {isa = PBXBuildFile; fileRef = E492786407CA2D19603227AE /* RTWCore89.cpp */; };
 		AB63A4F2FB461A4A5AAC0EB7 /* Rtw89LinuxBridge.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A3B0AEFC852BE8B8E4F2517B /* Rtw89LinuxBridge.cpp */; };
 		2D8F63CC2ED3F2D97080DDCC /* Rtw89PciTransport.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CBF678ACAE6C9B8EA2717480 /* Rtw89PciTransport.cpp */; };
-		A1A3A20BF34BF97698A9DB6D /* fw_blobs89.c in Sources */ = {isa = PBXBuildFile; fileRef = B5095A0234873394B56C5F95 /* fw_blobs89.c */; };
-		0281FF3C643AC4A12D63E250 /* rtw88_compat.c in Sources */ = {isa = PBXBuildFile; fileRef = A9EBDB5A7314276AB90575CA /* rtw88_compat.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		DBB29F6E6DAF25F96487BDF8 /* rtw88_firmware.c in Sources */ = {isa = PBXBuildFile; fileRef = 815728D790EC4864FA947353 /* rtw88_firmware.c */; };
-		56C658B0BE496A85CB737C23 /* rtw89_compat.c in Sources */ = {isa = PBXBuildFile; fileRef = 563879B1B577C35A2C772BB3 /* rtw89_compat.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		E752543B825104051450530B /* Senmiko.c in Sources */ = {isa = PBXBuildFile; fileRef = 781164A829BDA1B77BB83568 /* Senmiko.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		3E87E2F75B3E3D20EC7A9243 /* acpi.c in Sources */ = {isa = PBXBuildFile; fileRef = 2245FF983EC014C3B8661B15 /* acpi.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		1A47B37DDA56E2DBD554189E /* cam.c in Sources */ = {isa = PBXBuildFile; fileRef = A8A35FC77D5C5DB0BAD738BD /* cam.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		4A306E28A68AB4EA2052B583 /* chan.c in Sources */ = {isa = PBXBuildFile; fileRef = 50FACEA667104E9FB9E769A6 /* chan.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		16351FD18D9B0387723575F0 /* coex.c in Sources */ = {isa = PBXBuildFile; fileRef = A1895B4F35F787A10CBDFA99 /* coex.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		D9B9E9B0B2EECDB9DF1D2011 /* core.c in Sources */ = {isa = PBXBuildFile; fileRef = 208E9BEBD93A3F3574DA3D26 /* core.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		8AE269FD49020799CFF2BEA4 /* debug.c in Sources */ = {isa = PBXBuildFile; fileRef = 017DF6367F54B646B95FA7E8 /* debug.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		D5EA72F888694C3146A4041F /* efuse.c in Sources */ = {isa = PBXBuildFile; fileRef = 8F23390E434DB3609B5D33FF /* efuse.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		419571ED51618B224338CF06 /* efuse_be.c in Sources */ = {isa = PBXBuildFile; fileRef = EAE7FFDD483085737B953E4E /* efuse_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		9C33C1D3ECAEBE58354E9183 /* fw.c in Sources */ = {isa = PBXBuildFile; fileRef = 978ABD7043CBE62BFFB89D7F /* fw.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		C8CA03F07F9E06130D8959CF /* mac.c in Sources */ = {isa = PBXBuildFile; fileRef = 7BCAA9874267DA50962E325C /* mac.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		E9C8F21F583F7C8D1BFF1F2A /* mac80211.c in Sources */ = {isa = PBXBuildFile; fileRef = 62AAEC8CD0165A65F459FDD7 /* mac80211.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		D4500EF5C6F0E9109DA8F9A8 /* mac_be.c in Sources */ = {isa = PBXBuildFile; fileRef = 4BE9F1BA7C0A562122EB1D4C /* mac_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		B74ABD817318B20B11881BFC /* pci.c in Sources */ = {isa = PBXBuildFile; fileRef = 144845A81237F03405FAFEC1 /* pci.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		2C901F3EF7E7E5C880B59DDF /* pci_be.c in Sources */ = {isa = PBXBuildFile; fileRef = D4198BDFA6FFE1254A062299 /* pci_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		CF5731FDEF2839CAC997ED57 /* phy.c in Sources */ = {isa = PBXBuildFile; fileRef = ECE2A23E262870BB780C6A56 /* phy.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		02F73F6D1280847043E9B4C3 /* phy_be.c in Sources */ = {isa = PBXBuildFile; fileRef = DDBEB17943D2D346B9DBC35E /* phy_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		1AF6C18F66D607F25D6CA10A /* ps.c in Sources */ = {isa = PBXBuildFile; fileRef = BC6613E35B61F73851EEBBC7 /* ps.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		40524427DB821CA58F2B6BD4 /* regd.c in Sources */ = {isa = PBXBuildFile; fileRef = 4441B995C85E1C970FA5BCA1 /* regd.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		A905EAF50AB60E2E75B6CC84 /* rtw8852a.c in Sources */ = {isa = PBXBuildFile; fileRef = F66FAB5007117F5A23F61E60 /* rtw8852a.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		737F0B562A2546DF309FEE21 /* rtw8852a_rfk.c in Sources */ = {isa = PBXBuildFile; fileRef = C340522EF286FF074D00667A /* rtw8852a_rfk.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		09CE8C7371D0764030CB7FF1 /* rtw8852a_rfk_table.c in Sources */ = {isa = PBXBuildFile; fileRef = 669C63B84F2477ABD56409A5 /* rtw8852a_rfk_table.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		987C53F6B16296B38E2EB303 /* rtw8852a_table.c in Sources */ = {isa = PBXBuildFile; fileRef = 1BEE76A7D5BFB5DBA334E778 /* rtw8852a_table.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		6D8B1888292DDCE2E7C7C13A /* rtw8852ae.c in Sources */ = {isa = PBXBuildFile; fileRef = E013C01FE735FDC4DB60821E /* rtw8852ae.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		BE32E5E3C94202E2C9135A25 /* sar.c in Sources */ = {isa = PBXBuildFile; fileRef = 27ABA1A87C90D0D29B3D058F /* sar.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		ADFB322A50E923AB72A63B79 /* ser.c in Sources */ = {isa = PBXBuildFile; fileRef = 36945556B12C57A61E294743 /* ser.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		D659653A4499128AEDCF24C2 /* util.c in Sources */ = {isa = PBXBuildFile; fileRef = 9D6293E74769FFA90E8FB1CC /* util.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		FAEB109D672E340B95E6EF20 /* wow.c in Sources */ = {isa = PBXBuildFile; fileRef = 415126AC9B02715679EA30CC /* wow.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
 		9544599FC9B4E88C4069CC33 /* RTWCore89.cpp in Sources */ = {isa = PBXBuildFile; fileRef = E492786407CA2D19603227AE /* RTWCore89.cpp */; };
 		AC380F09A6595ED1CFB0C43D /* Rtw89LinuxBridge.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A3B0AEFC852BE8B8E4F2517B /* Rtw89LinuxBridge.cpp */; };
 		317FDFB519B9C01051CAD082 /* Rtw89PciTransport.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CBF678ACAE6C9B8EA2717480 /* Rtw89PciTransport.cpp */; };
-		74E7CDA0267E0C329139603B /* fw_blobs89.c in Sources */ = {isa = PBXBuildFile; fileRef = B5095A0234873394B56C5F95 /* fw_blobs89.c */; };
-		5B374E5C1EC2B7B1752C0314 /* rtw88_compat.c in Sources */ = {isa = PBXBuildFile; fileRef = A9EBDB5A7314276AB90575CA /* rtw88_compat.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		9E9FC655974574536104086B /* rtw88_firmware.c in Sources */ = {isa = PBXBuildFile; fileRef = 815728D790EC4864FA947353 /* rtw88_firmware.c */; };
-		6E762656BDD172C063EE15AF /* rtw89_compat.c in Sources */ = {isa = PBXBuildFile; fileRef = 563879B1B577C35A2C772BB3 /* rtw89_compat.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		A42356814FF3250A1CB4B506 /* Senmiko.c in Sources */ = {isa = PBXBuildFile; fileRef = 781164A829BDA1B77BB83568 /* Senmiko.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		B2308F4BB0FC32ABA809AB64 /* acpi.c in Sources */ = {isa = PBXBuildFile; fileRef = 2245FF983EC014C3B8661B15 /* acpi.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		DC6053F74A543CA14DED9911 /* cam.c in Sources */ = {isa = PBXBuildFile; fileRef = A8A35FC77D5C5DB0BAD738BD /* cam.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		4CBFA0A6901CD766B76FF4F8 /* chan.c in Sources */ = {isa = PBXBuildFile; fileRef = 50FACEA667104E9FB9E769A6 /* chan.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		86C82A6B62D4FD5F5161C820 /* coex.c in Sources */ = {isa = PBXBuildFile; fileRef = A1895B4F35F787A10CBDFA99 /* coex.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		9123385FE4FEA92A4EA630EC /* core.c in Sources */ = {isa = PBXBuildFile; fileRef = 208E9BEBD93A3F3574DA3D26 /* core.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		B7D3CEAAEEB9614D1A0D9EB3 /* debug.c in Sources */ = {isa = PBXBuildFile; fileRef = 017DF6367F54B646B95FA7E8 /* debug.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		5398CFBF257848572CA7D807 /* efuse.c in Sources */ = {isa = PBXBuildFile; fileRef = 8F23390E434DB3609B5D33FF /* efuse.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		6781B5DB62E070C0C4632C24 /* efuse_be.c in Sources */ = {isa = PBXBuildFile; fileRef = EAE7FFDD483085737B953E4E /* efuse_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		D2F66C4358ECC9B2941BB254 /* fw.c in Sources */ = {isa = PBXBuildFile; fileRef = 978ABD7043CBE62BFFB89D7F /* fw.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		14F41AAF8BE38C37CB2BBFAA /* mac.c in Sources */ = {isa = PBXBuildFile; fileRef = 7BCAA9874267DA50962E325C /* mac.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		F6A503F73CE555E0A5A48D47 /* mac80211.c in Sources */ = {isa = PBXBuildFile; fileRef = 62AAEC8CD0165A65F459FDD7 /* mac80211.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		31C2A4F5D7A371BF1D6BB1C4 /* mac_be.c in Sources */ = {isa = PBXBuildFile; fileRef = 4BE9F1BA7C0A562122EB1D4C /* mac_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		5C2AD0D920308F9DBA2A1FAB /* pci.c in Sources */ = {isa = PBXBuildFile; fileRef = 144845A81237F03405FAFEC1 /* pci.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		FAA3E4AC87140AC5A98B2338 /* pci_be.c in Sources */ = {isa = PBXBuildFile; fileRef = D4198BDFA6FFE1254A062299 /* pci_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		D5BB07040C911990ED6B3E78 /* phy.c in Sources */ = {isa = PBXBuildFile; fileRef = ECE2A23E262870BB780C6A56 /* phy.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		E9CAE4D1C6CD7B4F80AD2EF1 /* phy_be.c in Sources */ = {isa = PBXBuildFile; fileRef = DDBEB17943D2D346B9DBC35E /* phy_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		7D09DE1CC3824665B7FA8BF4 /* ps.c in Sources */ = {isa = PBXBuildFile; fileRef = BC6613E35B61F73851EEBBC7 /* ps.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		5B4285FE4A4E9D0EDF8155E8 /* regd.c in Sources */ = {isa = PBXBuildFile; fileRef = 4441B995C85E1C970FA5BCA1 /* regd.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		A202537002147E2297CBA98A /* rtw8852a.c in Sources */ = {isa = PBXBuildFile; fileRef = F66FAB5007117F5A23F61E60 /* rtw8852a.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		05AAB669754152C52EE91DD1 /* rtw8852a_rfk.c in Sources */ = {isa = PBXBuildFile; fileRef = C340522EF286FF074D00667A /* rtw8852a_rfk.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		E12B90859A439D09EDAD3B92 /* rtw8852a_rfk_table.c in Sources */ = {isa = PBXBuildFile; fileRef = 669C63B84F2477ABD56409A5 /* rtw8852a_rfk_table.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		FCA6E34C79531B8C53F21595 /* rtw8852a_table.c in Sources */ = {isa = PBXBuildFile; fileRef = 1BEE76A7D5BFB5DBA334E778 /* rtw8852a_table.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		4B723649FA6C01ADBFC2117B /* rtw8852ae.c in Sources */ = {isa = PBXBuildFile; fileRef = E013C01FE735FDC4DB60821E /* rtw8852ae.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		CD70EA012D3722E0C7F8FB32 /* sar.c in Sources */ = {isa = PBXBuildFile; fileRef = 27ABA1A87C90D0D29B3D058F /* sar.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		F75BD29238B1C1701DEFC7D9 /* ser.c in Sources */ = {isa = PBXBuildFile; fileRef = 36945556B12C57A61E294743 /* ser.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		4ABF0F98FC8C6353CE9EE1A3 /* util.c in Sources */ = {isa = PBXBuildFile; fileRef = 9D6293E74769FFA90E8FB1CC /* util.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		C43A6B63C3CEB3D677EEB6A7 /* wow.c in Sources */ = {isa = PBXBuildFile; fileRef = 415126AC9B02715679EA30CC /* wow.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
 		3E4F07BA4656D98D488A8CE4 /* RTWCore89.cpp in Sources */ = {isa = PBXBuildFile; fileRef = E492786407CA2D19603227AE /* RTWCore89.cpp */; };
 		AFD7F6C32301EAE31EA9F953 /* Rtw89LinuxBridge.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A3B0AEFC852BE8B8E4F2517B /* Rtw89LinuxBridge.cpp */; };
 		61D113992A2A41C5EAE5586A /* Rtw89PciTransport.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CBF678ACAE6C9B8EA2717480 /* Rtw89PciTransport.cpp */; };
-		7438ADA4FC4877F94D28BE09 /* fw_blobs89.c in Sources */ = {isa = PBXBuildFile; fileRef = B5095A0234873394B56C5F95 /* fw_blobs89.c */; };
-		875A247346CE6AA50396B43E /* rtw88_compat.c in Sources */ = {isa = PBXBuildFile; fileRef = A9EBDB5A7314276AB90575CA /* rtw88_compat.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		F9400EA37D2CEFA7EE8C4E14 /* rtw88_firmware.c in Sources */ = {isa = PBXBuildFile; fileRef = 815728D790EC4864FA947353 /* rtw88_firmware.c */; };
-		FFEF838AEEE962D4FBFD65BA /* rtw89_compat.c in Sources */ = {isa = PBXBuildFile; fileRef = 563879B1B577C35A2C772BB3 /* rtw89_compat.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		61437A252A744DA59D6C7E1F /* Senmiko.c in Sources */ = {isa = PBXBuildFile; fileRef = 781164A829BDA1B77BB83568 /* Senmiko.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		10CCC3FFF7D3BB1BE2636FE9 /* acpi.c in Sources */ = {isa = PBXBuildFile; fileRef = 2245FF983EC014C3B8661B15 /* acpi.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		A590F1BB3F5B01F5960EC5EE /* cam.c in Sources */ = {isa = PBXBuildFile; fileRef = A8A35FC77D5C5DB0BAD738BD /* cam.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		72B951DA23DE7DD4BAA6978C /* chan.c in Sources */ = {isa = PBXBuildFile; fileRef = 50FACEA667104E9FB9E769A6 /* chan.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		B24E901B73CBCBE369FC008A /* coex.c in Sources */ = {isa = PBXBuildFile; fileRef = A1895B4F35F787A10CBDFA99 /* coex.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		3D54FBEACF386DCB03DC989C /* core.c in Sources */ = {isa = PBXBuildFile; fileRef = 208E9BEBD93A3F3574DA3D26 /* core.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		4E4489C8A6035548BCE0D579 /* debug.c in Sources */ = {isa = PBXBuildFile; fileRef = 017DF6367F54B646B95FA7E8 /* debug.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		FD9E300E06D42D0C1BFF38CB /* efuse.c in Sources */ = {isa = PBXBuildFile; fileRef = 8F23390E434DB3609B5D33FF /* efuse.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		91CFEED294C2EBF500243D44 /* efuse_be.c in Sources */ = {isa = PBXBuildFile; fileRef = EAE7FFDD483085737B953E4E /* efuse_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		E105020DFAE953DAC4751CF5 /* fw.c in Sources */ = {isa = PBXBuildFile; fileRef = 978ABD7043CBE62BFFB89D7F /* fw.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		09E5469568FCF381A9C2375A /* mac.c in Sources */ = {isa = PBXBuildFile; fileRef = 7BCAA9874267DA50962E325C /* mac.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		9A621943B21D5C21425A5B7C /* mac80211.c in Sources */ = {isa = PBXBuildFile; fileRef = 62AAEC8CD0165A65F459FDD7 /* mac80211.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		88B1EBF6034F67F418D73F6D /* mac_be.c in Sources */ = {isa = PBXBuildFile; fileRef = 4BE9F1BA7C0A562122EB1D4C /* mac_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		97C93C8065B24BDBC3C52655 /* pci.c in Sources */ = {isa = PBXBuildFile; fileRef = 144845A81237F03405FAFEC1 /* pci.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		12EB80668D01946C37151EBE /* pci_be.c in Sources */ = {isa = PBXBuildFile; fileRef = D4198BDFA6FFE1254A062299 /* pci_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		2F92DFAC2F27F7E4FE87B25B /* phy.c in Sources */ = {isa = PBXBuildFile; fileRef = ECE2A23E262870BB780C6A56 /* phy.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		2CC4559C7AFDE5FD2B262F2F /* phy_be.c in Sources */ = {isa = PBXBuildFile; fileRef = DDBEB17943D2D346B9DBC35E /* phy_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		6B2D2811D354FE028A55329E /* ps.c in Sources */ = {isa = PBXBuildFile; fileRef = BC6613E35B61F73851EEBBC7 /* ps.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		2369C4E3546D162404D9038C /* regd.c in Sources */ = {isa = PBXBuildFile; fileRef = 4441B995C85E1C970FA5BCA1 /* regd.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		1D5AB82EA9998D899E8D21C1 /* rtw8852a.c in Sources */ = {isa = PBXBuildFile; fileRef = F66FAB5007117F5A23F61E60 /* rtw8852a.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		5A4F8EC1B9B6E3CC80801326 /* rtw8852a_rfk.c in Sources */ = {isa = PBXBuildFile; fileRef = C340522EF286FF074D00667A /* rtw8852a_rfk.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		935CD6B1B79D8D3A9C8056C4 /* rtw8852a_rfk_table.c in Sources */ = {isa = PBXBuildFile; fileRef = 669C63B84F2477ABD56409A5 /* rtw8852a_rfk_table.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		2243BEFB414AE4D687B9042E /* rtw8852a_table.c in Sources */ = {isa = PBXBuildFile; fileRef = 1BEE76A7D5BFB5DBA334E778 /* rtw8852a_table.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		01F9F10A26D9F3D82F5F7D96 /* rtw8852ae.c in Sources */ = {isa = PBXBuildFile; fileRef = E013C01FE735FDC4DB60821E /* rtw8852ae.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		1D5B24C2227C8091CA8A206E /* sar.c in Sources */ = {isa = PBXBuildFile; fileRef = 27ABA1A87C90D0D29B3D058F /* sar.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		2796A1F78A3C6866FAEF2295 /* ser.c in Sources */ = {isa = PBXBuildFile; fileRef = 36945556B12C57A61E294743 /* ser.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		DFA51BD36D26312DCDA4C388 /* util.c in Sources */ = {isa = PBXBuildFile; fileRef = 9D6293E74769FFA90E8FB1CC /* util.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		F3E950E151C308863FA37B62 /* wow.c in Sources */ = {isa = PBXBuildFile; fileRef = 415126AC9B02715679EA30CC /* wow.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
 		11B7260157DAE3F1881A81C4 /* RTWCore89.cpp in Sources */ = {isa = PBXBuildFile; fileRef = E492786407CA2D19603227AE /* RTWCore89.cpp */; };
 		DF5AD42BDFBE7D5624063978 /* Rtw89LinuxBridge.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A3B0AEFC852BE8B8E4F2517B /* Rtw89LinuxBridge.cpp */; };
 		0454D4C216E616334FE6490F /* Rtw89PciTransport.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CBF678ACAE6C9B8EA2717480 /* Rtw89PciTransport.cpp */; };
-		B3B71ECEF5A5851FAD3CBF24 /* fw_blobs89.c in Sources */ = {isa = PBXBuildFile; fileRef = B5095A0234873394B56C5F95 /* fw_blobs89.c */; };
-		50CAF4414D19F2270E8BD0F9 /* rtw88_compat.c in Sources */ = {isa = PBXBuildFile; fileRef = A9EBDB5A7314276AB90575CA /* rtw88_compat.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		57E42CD5DE25A9C6D41C63B2 /* rtw88_firmware.c in Sources */ = {isa = PBXBuildFile; fileRef = 815728D790EC4864FA947353 /* rtw88_firmware.c */; };
-		C3288B015794919FD3BE5968 /* rtw89_compat.c in Sources */ = {isa = PBXBuildFile; fileRef = 563879B1B577C35A2C772BB3 /* rtw89_compat.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		1B668D086AF9E6F641BFF10D /* Senmiko.c in Sources */ = {isa = PBXBuildFile; fileRef = 781164A829BDA1B77BB83568 /* Senmiko.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		A574C40901910754C866F3C7 /* acpi.c in Sources */ = {isa = PBXBuildFile; fileRef = 2245FF983EC014C3B8661B15 /* acpi.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		ECD0A09952E0210FA2AE7CB8 /* cam.c in Sources */ = {isa = PBXBuildFile; fileRef = A8A35FC77D5C5DB0BAD738BD /* cam.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		068364EF691A39B099255A63 /* chan.c in Sources */ = {isa = PBXBuildFile; fileRef = 50FACEA667104E9FB9E769A6 /* chan.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		E15CF7481DEB6F178A7F1E4E /* coex.c in Sources */ = {isa = PBXBuildFile; fileRef = A1895B4F35F787A10CBDFA99 /* coex.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		8D1058C606F4F8E13B98E639 /* core.c in Sources */ = {isa = PBXBuildFile; fileRef = 208E9BEBD93A3F3574DA3D26 /* core.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		E0DFF2E460A9369AD42BEAD1 /* debug.c in Sources */ = {isa = PBXBuildFile; fileRef = 017DF6367F54B646B95FA7E8 /* debug.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		ED75C0B7CBC544B79AAD146A /* efuse.c in Sources */ = {isa = PBXBuildFile; fileRef = 8F23390E434DB3609B5D33FF /* efuse.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		7CB5E7A4AD3AEBB86F3B9174 /* efuse_be.c in Sources */ = {isa = PBXBuildFile; fileRef = EAE7FFDD483085737B953E4E /* efuse_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		322B26F13FA60BE678AE3A2E /* fw.c in Sources */ = {isa = PBXBuildFile; fileRef = 978ABD7043CBE62BFFB89D7F /* fw.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		ECA6C16A60EC67A952D96671 /* mac.c in Sources */ = {isa = PBXBuildFile; fileRef = 7BCAA9874267DA50962E325C /* mac.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		827B2F4940A189BC8A8E21BC /* mac80211.c in Sources */ = {isa = PBXBuildFile; fileRef = 62AAEC8CD0165A65F459FDD7 /* mac80211.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		64D1DA4FABF7AA4839ABC4D3 /* mac_be.c in Sources */ = {isa = PBXBuildFile; fileRef = 4BE9F1BA7C0A562122EB1D4C /* mac_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		7D5C9C3B233C6000F96C05A8 /* pci.c in Sources */ = {isa = PBXBuildFile; fileRef = 144845A81237F03405FAFEC1 /* pci.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		63539048726CBF0A9EBD7E58 /* pci_be.c in Sources */ = {isa = PBXBuildFile; fileRef = D4198BDFA6FFE1254A062299 /* pci_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		5147F25B35EA711FB291B457 /* phy.c in Sources */ = {isa = PBXBuildFile; fileRef = ECE2A23E262870BB780C6A56 /* phy.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		62E8B448FA9C97A64E7823C3 /* phy_be.c in Sources */ = {isa = PBXBuildFile; fileRef = DDBEB17943D2D346B9DBC35E /* phy_be.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		9505190836B00BC9D3C88A75 /* ps.c in Sources */ = {isa = PBXBuildFile; fileRef = BC6613E35B61F73851EEBBC7 /* ps.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		825B64092D8C922C01B6FDFC /* regd.c in Sources */ = {isa = PBXBuildFile; fileRef = 4441B995C85E1C970FA5BCA1 /* regd.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		1AD64EA192B8C5B591ABF7AC /* rtw8852a.c in Sources */ = {isa = PBXBuildFile; fileRef = F66FAB5007117F5A23F61E60 /* rtw8852a.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		255FDDFD9EC4B29AB39D2B26 /* rtw8852a_rfk.c in Sources */ = {isa = PBXBuildFile; fileRef = C340522EF286FF074D00667A /* rtw8852a_rfk.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		EBDC2D1F54A3A505FB50D523 /* rtw8852a_rfk_table.c in Sources */ = {isa = PBXBuildFile; fileRef = 669C63B84F2477ABD56409A5 /* rtw8852a_rfk_table.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		ACDB6FFC53E3AACDE702DA5A /* rtw8852a_table.c in Sources */ = {isa = PBXBuildFile; fileRef = 1BEE76A7D5BFB5DBA334E778 /* rtw8852a_table.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		48F5C4FC98FF1A6CD93A45E1 /* rtw8852ae.c in Sources */ = {isa = PBXBuildFile; fileRef = E013C01FE735FDC4DB60821E /* rtw8852ae.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		B277106C3EA76C6D75D638B9 /* sar.c in Sources */ = {isa = PBXBuildFile; fileRef = 27ABA1A87C90D0D29B3D058F /* sar.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		E54B81109F472EE79C59ED7D /* ser.c in Sources */ = {isa = PBXBuildFile; fileRef = 36945556B12C57A61E294743 /* ser.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		00E4D4F918EA1AE399CB490A /* util.c in Sources */ = {isa = PBXBuildFile; fileRef = 9D6293E74769FFA90E8FB1CC /* util.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
-		5EA6FDEA71C3BFD70D5A3CDC /* wow.c in Sources */ = {isa = PBXBuildFile; fileRef = 415126AC9B02715679EA30CC /* wow.c */; settings = {COMPILER_FLAGS = "-DRTW89_MACOS -include $(SRCROOT)/rtw/hal_rtw89/compat/rtw89_compat.h"; }; };
 		00B6E3322109E6A8EBBE7429 /* AirportRTW-Sequoia WCL/AirportRTWV2.cpp */ = {isa = PBXBuildFile; fileRef = DCF64BCD448F0C0719DD9131 /* AirportRTWV2.cpp */; };
 		1015BB37CB80C30DD4C9AD6F /* AirportRTW-Sequoia WCL/AirportRTWSkywalkInterface.cpp */ = {isa = PBXBuildFile; fileRef = 1609A38552302A3D45D6666F /* AirportRTWSkywalkInterface.cpp */; };
 		F96FE56B42C261B5064A461F /* WCL.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 8FAB4E5DB5F79F637B6A1D80 /* WCL.cpp */; };
@@ -2621,38 +2333,6 @@
 				55F614EF7545F5692B4BB4B1 /* RTWCore89.cpp in Sources */,
 				9C5148DE531256CFA37555D6 /* Rtw89LinuxBridge.cpp in Sources */,
 				02B6ABA0A18553E0E29FAA25 /* Rtw89PciTransport.cpp in Sources */,
-				D9EBFFDFC87C65E5827B3ABF /* fw_blobs89.c in Sources */,
-				184B66E6B82A3A0BDC18A0F2 /* rtw88_compat.c in Sources */,
-				FA43F6E751AE38C3F23D2F76 /* rtw88_firmware.c in Sources */,
-				64FF1EEA8AA7B976B69CDAA7 /* rtw89_compat.c in Sources */,
-				E93D4CE1D648A767F5AB29F8 /* Senmiko.c in Sources */,
-				3916B81B51BCB3AC47E1E2FA /* acpi.c in Sources */,
-				AD78DA32CF898EF907467C19 /* cam.c in Sources */,
-				B0913C8C4BE0AD2B013EE143 /* chan.c in Sources */,
-				80C3503016B6012E32375D13 /* coex.c in Sources */,
-				794665AE96F2C1B974F26DEC /* core.c in Sources */,
-				80EBE82055ACAAEBC1B357F8 /* debug.c in Sources */,
-				7F7B17D5273BB1E53ECF2EE6 /* efuse.c in Sources */,
-				86F125741A78815ED859E4D5 /* efuse_be.c in Sources */,
-				C6D1C5D62E9C5356F5B91FE5 /* fw.c in Sources */,
-				9A3DF50334776AC7DC8C162D /* mac.c in Sources */,
-				6D8FEBFF53395ED0C1F8F709 /* mac80211.c in Sources */,
-				907E65D1CFFEA03EC1018DA3 /* mac_be.c in Sources */,
-				479E29DC6FF88D444AC0C8AD /* pci.c in Sources */,
-				6A92A4EF8567B1DABCE48002 /* pci_be.c in Sources */,
-				32E89EC7E8C0D7E47BE32B71 /* phy.c in Sources */,
-				0294F4C6C80A6800DB1C7B0A /* phy_be.c in Sources */,
-				4B128D0D9DF22DAFC09D96CF /* ps.c in Sources */,
-				37977A61DDEF3865C4BE2028 /* regd.c in Sources */,
-				A3C74ECBFF8D435C6AA0C233 /* rtw8852a.c in Sources */,
-				BCE58E9F80A562A424CFEEF7 /* rtw8852a_rfk.c in Sources */,
-				83B9BBD3B3C3BAAD4B00EF72 /* rtw8852a_rfk_table.c in Sources */,
-				391FDEE3EA1305D4685C9172 /* rtw8852a_table.c in Sources */,
-				B29819E446D72B487CDC3419 /* rtw8852ae.c in Sources */,
-				A6C061E40BF74840A9A7F78A /* sar.c in Sources */,
-				ED8417BFE3E89C9548E902E1 /* ser.c in Sources */,
-				A5E884963090B53D031F1196 /* util.c in Sources */,
-				A90DD8E8231AEA63617F889A /* wow.c in Sources */,
 				F8A4307325062CE300EA545E /* zutil.c in Sources */,
 				F8C772922443439A00A1B8A0 /* compat.cpp in Sources */,
 				024A085223FCBC6C009FBA6C /* poly1305.c in Sources */,
@@ -2720,38 +2400,6 @@
 				10673B4712F96BA1967DAADB /* RTWCore89.cpp in Sources */,
 				7A72243A686EDEC2ABBD923B /* Rtw89LinuxBridge.cpp in Sources */,
 				1EC41A877C9F3FF6593F4D53 /* Rtw89PciTransport.cpp in Sources */,
-				C991C3A0AE070C5F4137483B /* fw_blobs89.c in Sources */,
-				F5C90C9F9C4F5CC495C73B06 /* rtw88_compat.c in Sources */,
-				A8322EC470F29F8BA4F2B3CB /* rtw88_firmware.c in Sources */,
-				DB1BE7B802F2421E9FAA5016 /* rtw89_compat.c in Sources */,
-				6AFA801FF79CAF1A988F9A68 /* Senmiko.c in Sources */,
-				B625E60176313034B18A8189 /* acpi.c in Sources */,
-				A896DE2FB4ACD10F31D81E89 /* cam.c in Sources */,
-				78EFB1F00DCB4FA8CB78A29E /* chan.c in Sources */,
-				A1405057ED19F4F940A92EB1 /* coex.c in Sources */,
-				D125E5DE7FA7CC0BAB8BCDE9 /* core.c in Sources */,
-				E6E9FF461F966A3793F119C0 /* debug.c in Sources */,
-				545BADA3E5C34273B8DB02F2 /* efuse.c in Sources */,
-				6723191A3FF1E132593C55B1 /* efuse_be.c in Sources */,
-				61721ABADE02734C78017232 /* fw.c in Sources */,
-				256B4F00D2F495B05359F235 /* mac.c in Sources */,
-				1FA66736B06956396625E9F1 /* mac80211.c in Sources */,
-				DC0AC63EB4FC84D38EA7F8E1 /* mac_be.c in Sources */,
-				0709E1669185D5A64D65B91B /* pci.c in Sources */,
-				C7AFE0854070B5A1019EDF9C /* pci_be.c in Sources */,
-				DD8300AAFDC3B6E175F5CC71 /* phy.c in Sources */,
-				B6CC0298D78EC2EF5B52C7E2 /* phy_be.c in Sources */,
-				81C2ABBE704B4583D6E2B308 /* ps.c in Sources */,
-				C19C48E1895681950FC5847E /* regd.c in Sources */,
-				FD7976C9C139A3CE35ED18B1 /* rtw8852a.c in Sources */,
-				6716CD9C9EC43523676F78B0 /* rtw8852a_rfk.c in Sources */,
-				19D1651B3D67AE0A1E3D0751 /* rtw8852a_rfk_table.c in Sources */,
-				EBDAD87867B965B8E0FCD2D7 /* rtw8852a_table.c in Sources */,
-				F2549C3736CEA64642A91C46 /* rtw8852ae.c in Sources */,
-				757B6A50E3FFDF6DAE8A26AF /* sar.c in Sources */,
-				89205409CE8D7231AB9C5214 /* ser.c in Sources */,
-				FA87BB16CA0FEE73AFB7FC48 /* util.c in Sources */,
-				314A174690D775D359EEC9D6 /* wow.c in Sources */,
 				35CBE671251CB89700435CBC /* _mbuf.cpp in Sources */,
 				F8C594D725FD935B0007D19C /* ieee80211_ra.c in Sources */,
 				35CBE672251CB89700435CBC /* _task.cpp in Sources */,
@@ -2821,38 +2469,6 @@
 				90E26B017F69738A768EBB3C /* RTWCore89.cpp in Sources */,
 				3EE2A33532DC686153DE55DD /* Rtw89LinuxBridge.cpp in Sources */,
 				99D4174D1F7DADF9B15C405D /* Rtw89PciTransport.cpp in Sources */,
-				712DAFB159EE8D2829874051 /* fw_blobs89.c in Sources */,
-				17E53A374183A8E805F30040 /* rtw88_compat.c in Sources */,
-				CE972097EC48C5E9A58168F6 /* rtw88_firmware.c in Sources */,
-				48E550A85EB9556196AA5C16 /* rtw89_compat.c in Sources */,
-				1A52D985F82E510761737425 /* Senmiko.c in Sources */,
-				EF8BB62781A9A2AE03C90CF8 /* acpi.c in Sources */,
-				808C210E5515591CEC843B47 /* cam.c in Sources */,
-				DFBEF152D1AD6AEB8DE880EE /* chan.c in Sources */,
-				AD951E6EDF69D778CCC9EAC3 /* coex.c in Sources */,
-				BC247101B19EFEF5AE529898 /* core.c in Sources */,
-				14614FE6B02E237DF4D7A89C /* debug.c in Sources */,
-				8AEBA985C25D661F4F0BACDC /* efuse.c in Sources */,
-				165B43E441882196536BF44E /* efuse_be.c in Sources */,
-				2D1BCFD487F12333A73050E1 /* fw.c in Sources */,
-				FAE734296BE15D6742AF9A18 /* mac.c in Sources */,
-				0A04FFB31BBFED8EBC4CDD8F /* mac80211.c in Sources */,
-				90001366164406ABAF510B3E /* mac_be.c in Sources */,
-				89D55FA57CC7891E18E8F877 /* pci.c in Sources */,
-				0BE094214A232D4E6053D739 /* pci_be.c in Sources */,
-				F9A76F61450A839981071B2D /* phy.c in Sources */,
-				AECBEE865FE8E9F353F83490 /* phy_be.c in Sources */,
-				2254E20F32FB7EC69DD35C7B /* ps.c in Sources */,
-				148BE86BB38EEAF69FAACC92 /* regd.c in Sources */,
-				A8AF9B50F93758092D59059E /* rtw8852a.c in Sources */,
-				D53759F2A24EA8A5A4F36BE0 /* rtw8852a_rfk.c in Sources */,
-				A7D2788B0552A9F9627466E2 /* rtw8852a_rfk_table.c in Sources */,
-				A7A0AC1448F35B9E21DF5C9C /* rtw8852a_table.c in Sources */,
-				AA93A4BCC794091B61513900 /* rtw8852ae.c in Sources */,
-				4A82D885D2463A1D74DAD084 /* sar.c in Sources */,
-				4B53C99745D74E5BAF33AA9C /* ser.c in Sources */,
-				EC04488A3188F46AF42747D8 /* util.c in Sources */,
-				6082B47A11A302A5EEA20363 /* wow.c in Sources */,
 				35CBE6DB251CB8BF00435CBC /* _mbuf.cpp in Sources */,
 				F8C594D525FD935B0007D19C /* ieee80211_ra.c in Sources */,
 				35CBE6DC251CB8BF00435CBC /* _task.cpp in Sources */,
@@ -2922,38 +2538,6 @@
 				D720D1BDFB6833C4BC4CB005 /* RTWCore89.cpp in Sources */,
 				075730A11D2387C299C47A3E /* Rtw89LinuxBridge.cpp in Sources */,
 				5017A2540C77A38CC44BA07C /* Rtw89PciTransport.cpp in Sources */,
-				20E207BFBA25E283BD2B2D80 /* fw_blobs89.c in Sources */,
-				29AF3FFC07BB1F8105AA821B /* rtw88_compat.c in Sources */,
-				F1FF4898F29D0DE98354BD8F /* rtw88_firmware.c in Sources */,
-				991CDAAAAE62AD70E9664035 /* rtw89_compat.c in Sources */,
-				A68522AFEC9CC29BBDCC199C /* Senmiko.c in Sources */,
-				0DF0F13CEC5D3C2A86D50D7C /* acpi.c in Sources */,
-				2E92FAE48C5BEC7887047140 /* cam.c in Sources */,
-				564DA440D15826EE58C39CC9 /* chan.c in Sources */,
-				F22EABF4BE30706A08364167 /* coex.c in Sources */,
-				C1C9C896E59D5715FF28D843 /* core.c in Sources */,
-				1DC5316B2DFAF05E8569D578 /* debug.c in Sources */,
-				A4CE214E924FA9CF682887D6 /* efuse.c in Sources */,
-				FBA74B9AC203AD6D973887EF /* efuse_be.c in Sources */,
-				E9BE5191E274E30B5996F6A1 /* fw.c in Sources */,
-				608BE6A8149950FC1EA64E40 /* mac.c in Sources */,
-				6D5FDDB3D18ABE86EA3A9B2D /* mac80211.c in Sources */,
-				BBF3AD577B01B57BC14EBE5D /* mac_be.c in Sources */,
-				F9531CC4A117C1326587058B /* pci.c in Sources */,
-				636B761C20A7462BD3F1CED8 /* pci_be.c in Sources */,
-				EF127D0A5DEB06F3FBC43606 /* phy.c in Sources */,
-				9431DF6DD92B0CBC111BCA99 /* phy_be.c in Sources */,
-				1F29EF45DF12E7AE2683B66A /* ps.c in Sources */,
-				F86A2CD0920109CD1292551B /* regd.c in Sources */,
-				2BB9106F3727797FB05D5F97 /* rtw8852a.c in Sources */,
-				AF1CE406BE927BCBF8F143B0 /* rtw8852a_rfk.c in Sources */,
-				53AB16B051AEA9F68CD7C9A7 /* rtw8852a_rfk_table.c in Sources */,
-				DF4C88141DF8FE6464BF1976 /* rtw8852a_table.c in Sources */,
-				750F5473FBB5296C00CC663C /* rtw8852ae.c in Sources */,
-				7B78A41FCE68FFF8315D5558 /* sar.c in Sources */,
-				8A834FBF99CF3ABEB13C70C1 /* ser.c in Sources */,
-				9CEBC9DEFF0F580F1D411142 /* util.c in Sources */,
-				4D63805C5CC52FADE3B2766D /* wow.c in Sources */,
 				35CBE746251CB8CA00435CBC /* _mbuf.cpp in Sources */,
 				F8C594D425FD935B0007D19C /* ieee80211_ra.c in Sources */,
 				35CBE747251CB8CA00435CBC /* _task.cpp in Sources */,
@@ -3023,38 +2607,6 @@
 				BD49DBE0A1E24FB591A113EB /* RTWCore89.cpp in Sources */,
 				742C0ACC5AB7001FE82E4267 /* Rtw89LinuxBridge.cpp in Sources */,
 				DF18DBF599FBB5E54BD8F97B /* Rtw89PciTransport.cpp in Sources */,
-				5291A7870F1FBF21ED99BAD2 /* fw_blobs89.c in Sources */,
-				483829846B5542E5A59F101C /* rtw88_compat.c in Sources */,
-				C09987F481FF99016E396CE2 /* rtw88_firmware.c in Sources */,
-				F0D6AEA82A9E5560972D5D08 /* rtw89_compat.c in Sources */,
-				38ADCB516F7EAD9A72635174 /* Senmiko.c in Sources */,
-				3CFA087CEE36D85BBFF838DB /* acpi.c in Sources */,
-				C0B318186F37AD695F721F36 /* cam.c in Sources */,
-				7C3760ECFBA90563E4444DFD /* chan.c in Sources */,
-				9862BBDE72533DE3C603BE64 /* coex.c in Sources */,
-				07555E4B12B3BCEF729F8777 /* core.c in Sources */,
-				EA24177DF6A9D7D45A469606 /* debug.c in Sources */,
-				4F6EDF5623B1D4481C04778A /* efuse.c in Sources */,
-				C2971BA347CC9BBFBE4430F4 /* efuse_be.c in Sources */,
-				E437FBB58A94536A0A01B5B3 /* fw.c in Sources */,
-				0AAA3AE41C6E1A86BE931828 /* mac.c in Sources */,
-				E0298318B279970AE802DD4E /* mac80211.c in Sources */,
-				D184ADAE29DF54B4FF174DF8 /* mac_be.c in Sources */,
-				BC0DE9086E4A32B5F3B73141 /* pci.c in Sources */,
-				91478457B4FA2C5BCEDAE663 /* pci_be.c in Sources */,
-				C0366C0A7FAECEC433A32157 /* phy.c in Sources */,
-				DE7646C8043BFAF8D3FC188D /* phy_be.c in Sources */,
-				440BD9DE0B9732AB14D0CC0E /* ps.c in Sources */,
-				7FEEF3AA72C8A7066E7E7D63 /* regd.c in Sources */,
-				6895F3148DADE491C3C10784 /* rtw8852a.c in Sources */,
-				2A79B0FCAB21C7C09D941121 /* rtw8852a_rfk.c in Sources */,
-				66366F2B94CC20827657AD58 /* rtw8852a_rfk_table.c in Sources */,
-				6D32ED6BEFD70509A538862C /* rtw8852a_table.c in Sources */,
-				3D67E1CE73F6F0C7E9495E77 /* rtw8852ae.c in Sources */,
-				FCC4D71B9D986454DC963AB5 /* sar.c in Sources */,
-				9D720E36A5D79A0BDAC32AF5 /* ser.c in Sources */,
-				0DA327832AD1E91C2E3B12C5 /* util.c in Sources */,
-				338421D51781CB806B959C87 /* wow.c in Sources */,
 				F897ECCB266EFF93005EE8F7 /* _mbuf.cpp in Sources */,
 				F897ECCC266EFF93005EE8F7 /* ieee80211_ra.c in Sources */,
 				F897ECCD266EFF93005EE8F7 /* _task.cpp in Sources */,
@@ -3125,38 +2677,6 @@
 				504BD0075677FE0F6ECD2EBB /* RTWCore89.cpp in Sources */,
 				AB63A4F2FB461A4A5AAC0EB7 /* Rtw89LinuxBridge.cpp in Sources */,
 				2D8F63CC2ED3F2D97080DDCC /* Rtw89PciTransport.cpp in Sources */,
-				A1A3A20BF34BF97698A9DB6D /* fw_blobs89.c in Sources */,
-				0281FF3C643AC4A12D63E250 /* rtw88_compat.c in Sources */,
-				DBB29F6E6DAF25F96487BDF8 /* rtw88_firmware.c in Sources */,
-				56C658B0BE496A85CB737C23 /* rtw89_compat.c in Sources */,
-				E752543B825104051450530B /* Senmiko.c in Sources */,
-				3E87E2F75B3E3D20EC7A9243 /* acpi.c in Sources */,
-				1A47B37DDA56E2DBD554189E /* cam.c in Sources */,
-				4A306E28A68AB4EA2052B583 /* chan.c in Sources */,
-				16351FD18D9B0387723575F0 /* coex.c in Sources */,
-				D9B9E9B0B2EECDB9DF1D2011 /* core.c in Sources */,
-				8AE269FD49020799CFF2BEA4 /* debug.c in Sources */,
-				D5EA72F888694C3146A4041F /* efuse.c in Sources */,
-				419571ED51618B224338CF06 /* efuse_be.c in Sources */,
-				9C33C1D3ECAEBE58354E9183 /* fw.c in Sources */,
-				C8CA03F07F9E06130D8959CF /* mac.c in Sources */,
-				E9C8F21F583F7C8D1BFF1F2A /* mac80211.c in Sources */,
-				D4500EF5C6F0E9109DA8F9A8 /* mac_be.c in Sources */,
-				B74ABD817318B20B11881BFC /* pci.c in Sources */,
-				2C901F3EF7E7E5C880B59DDF /* pci_be.c in Sources */,
-				CF5731FDEF2839CAC997ED57 /* phy.c in Sources */,
-				02F73F6D1280847043E9B4C3 /* phy_be.c in Sources */,
-				1AF6C18F66D607F25D6CA10A /* ps.c in Sources */,
-				40524427DB821CA58F2B6BD4 /* regd.c in Sources */,
-				A905EAF50AB60E2E75B6CC84 /* rtw8852a.c in Sources */,
-				737F0B562A2546DF309FEE21 /* rtw8852a_rfk.c in Sources */,
-				09CE8C7371D0764030CB7FF1 /* rtw8852a_rfk_table.c in Sources */,
-				987C53F6B16296B38E2EB303 /* rtw8852a_table.c in Sources */,
-				6D8B1888292DDCE2E7C7C13A /* rtw8852ae.c in Sources */,
-				BE32E5E3C94202E2C9135A25 /* sar.c in Sources */,
-				ADFB322A50E923AB72A63B79 /* ser.c in Sources */,
-				D659653A4499128AEDCF24C2 /* util.c in Sources */,
-				FAEB109D672E340B95E6EF20 /* wow.c in Sources */,
 				F89B6C20250232DC000F77FF /* _mbuf.cpp in Sources */,
 				F8C594D625FD935B0007D19C /* ieee80211_ra.c in Sources */,
 				F89B6C21250232DC000F77FF /* _task.cpp in Sources */,
@@ -3713,7 +3233,7 @@
 			buildSettings = {
 				OTHER_LDFLAGS = ("$(inherited)", "$(DERIVED_FILE_DIR)/librtw89_c.a", "$(DERIVED_FILE_DIR)/librtw88_c.a", "$(DERIVED_FILE_DIR)/librtw_sae.a");
 				FRAMEWORK_SEARCH_PATHS = "";
-				GCC_PRECOMPILE_PREFIX_HEADER = YES;
+				GCC_PRECOMPILE_PREFIX_HEADER = NO;
 				GCC_PREFIX_HEADER = rtw/PrivateSPI.pch;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
@@ -3741,7 +3261,7 @@
 			buildSettings = {
 				OTHER_LDFLAGS = ("$(inherited)", "$(DERIVED_FILE_DIR)/librtw89_c.a", "$(DERIVED_FILE_DIR)/librtw88_c.a", "$(DERIVED_FILE_DIR)/librtw_sae.a");
 				FRAMEWORK_SEARCH_PATHS = "";
-				GCC_PRECOMPILE_PREFIX_HEADER = YES;
+				GCC_PRECOMPILE_PREFIX_HEADER = NO;
 				GCC_PREFIX_HEADER = rtw/PrivateSPI.pch;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					__PRIVATE_SPI__,
@@ -3770,7 +3290,7 @@
 				OTHER_LDFLAGS = ("$(inherited)", "$(DERIVED_FILE_DIR)/librtw89_c.a", "$(DERIVED_FILE_DIR)/librtw88_c.a", "$(DERIVED_FILE_DIR)/librtw_sae.a");
 				CONFIGURATION_BUILD_DIR = "$(SYMROOT)/$(CONFIGURATION)/Big Sur";
 				CURRENT_PROJECT_VERSION = "$(MODULE_VERSION)";
-				GCC_PRECOMPILE_PREFIX_HEADER = YES;
+				GCC_PRECOMPILE_PREFIX_HEADER = NO;
 				GCC_PREFIX_HEADER = rtw/PrivateSPI.pch;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
@@ -3802,7 +3322,7 @@
 				OTHER_LDFLAGS = ("$(inherited)", "$(DERIVED_FILE_DIR)/librtw89_c.a", "$(DERIVED_FILE_DIR)/librtw88_c.a", "$(DERIVED_FILE_DIR)/librtw_sae.a");
 				CONFIGURATION_BUILD_DIR = "$(SYMROOT)/$(CONFIGURATION)/Big Sur";
 				CURRENT_PROJECT_VERSION = "$(MODULE_VERSION)";
-				GCC_PRECOMPILE_PREFIX_HEADER = YES;
+				GCC_PRECOMPILE_PREFIX_HEADER = NO;
 				GCC_PREFIX_HEADER = rtw/PrivateSPI.pch;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"__IO80211_TARGET=__MAC_11_0",
@@ -3833,7 +3353,7 @@
 			buildSettings = {
 				OTHER_LDFLAGS = ("$(inherited)", "$(DERIVED_FILE_DIR)/librtw89_c.a", "$(DERIVED_FILE_DIR)/librtw88_c.a", "$(DERIVED_FILE_DIR)/librtw_sae.a");
 				CONFIGURATION_BUILD_DIR = "$(SYMROOT)/$(CONFIGURATION)/Mojave";
-				GCC_PRECOMPILE_PREFIX_HEADER = YES;
+				GCC_PRECOMPILE_PREFIX_HEADER = NO;
 				GCC_PREFIX_HEADER = rtw/PrivateSPI.pch;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
@@ -3864,7 +3384,7 @@
 			buildSettings = {
 				OTHER_LDFLAGS = ("$(inherited)", "$(DERIVED_FILE_DIR)/librtw89_c.a", "$(DERIVED_FILE_DIR)/librtw88_c.a", "$(DERIVED_FILE_DIR)/librtw_sae.a");
 				CONFIGURATION_BUILD_DIR = "$(SYMROOT)/$(CONFIGURATION)/Mojave";
-				GCC_PRECOMPILE_PREFIX_HEADER = YES;
+				GCC_PRECOMPILE_PREFIX_HEADER = NO;
 				GCC_PREFIX_HEADER = rtw/PrivateSPI.pch;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					USE_APPLE_SUPPLICANT,
@@ -3895,7 +3415,7 @@
 			buildSettings = {
 				OTHER_LDFLAGS = ("$(inherited)", "$(DERIVED_FILE_DIR)/librtw89_c.a", "$(DERIVED_FILE_DIR)/librtw88_c.a", "$(DERIVED_FILE_DIR)/librtw_sae.a");
 				CONFIGURATION_BUILD_DIR = "$(SYMROOT)/$(CONFIGURATION)/High Sierra";
-				GCC_PRECOMPILE_PREFIX_HEADER = YES;
+				GCC_PRECOMPILE_PREFIX_HEADER = NO;
 				GCC_PREFIX_HEADER = rtw/PrivateSPI.pch;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
@@ -3926,7 +3446,7 @@
 			buildSettings = {
 				OTHER_LDFLAGS = ("$(inherited)", "$(DERIVED_FILE_DIR)/librtw89_c.a", "$(DERIVED_FILE_DIR)/librtw88_c.a", "$(DERIVED_FILE_DIR)/librtw_sae.a");
 				CONFIGURATION_BUILD_DIR = "$(SYMROOT)/$(CONFIGURATION)/High Sierra";
-				GCC_PRECOMPILE_PREFIX_HEADER = YES;
+				GCC_PRECOMPILE_PREFIX_HEADER = NO;
 				GCC_PREFIX_HEADER = rtw/PrivateSPI.pch;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"__IO80211_TARGET=__MAC_10_13",
@@ -3958,7 +3478,7 @@
 				OTHER_LDFLAGS = ("$(inherited)", "$(DERIVED_FILE_DIR)/librtw89_c.a", "$(DERIVED_FILE_DIR)/librtw88_c.a", "$(DERIVED_FILE_DIR)/librtw_sae.a");
 				CONFIGURATION_BUILD_DIR = "$(SYMROOT)/$(CONFIGURATION)/Monterey";
 				CURRENT_PROJECT_VERSION = "$(MODULE_VERSION)";
-				GCC_PRECOMPILE_PREFIX_HEADER = YES;
+				GCC_PRECOMPILE_PREFIX_HEADER = NO;
 				GCC_PREFIX_HEADER = rtw/PrivateSPI.pch;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
@@ -3990,7 +3510,7 @@
 				OTHER_LDFLAGS = ("$(inherited)", "$(DERIVED_FILE_DIR)/librtw89_c.a", "$(DERIVED_FILE_DIR)/librtw88_c.a", "$(DERIVED_FILE_DIR)/librtw_sae.a");
 				CONFIGURATION_BUILD_DIR = "$(SYMROOT)/$(CONFIGURATION)/Monterey";
 				CURRENT_PROJECT_VERSION = "$(MODULE_VERSION)";
-				GCC_PRECOMPILE_PREFIX_HEADER = YES;
+				GCC_PRECOMPILE_PREFIX_HEADER = NO;
 				GCC_PREFIX_HEADER = rtw/PrivateSPI.pch;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"__IO80211_TARGET=__MAC_12_0",
@@ -4022,7 +3542,7 @@
 				OTHER_LDFLAGS = ("$(inherited)", "$(DERIVED_FILE_DIR)/librtw89_c.a", "$(DERIVED_FILE_DIR)/librtw88_c.a", "$(DERIVED_FILE_DIR)/librtw_sae.a");
 				CONFIGURATION_BUILD_DIR = "$(SYMROOT)/$(CONFIGURATION)/Catalina";
 				CURRENT_PROJECT_VERSION = "$(MODULE_VERSION)";
-				GCC_PRECOMPILE_PREFIX_HEADER = YES;
+				GCC_PRECOMPILE_PREFIX_HEADER = NO;
 				GCC_PREFIX_HEADER = rtw/PrivateSPI.pch;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
@@ -4056,7 +3576,7 @@
 				OTHER_LDFLAGS = ("$(inherited)", "$(DERIVED_FILE_DIR)/librtw89_c.a", "$(DERIVED_FILE_DIR)/librtw88_c.a", "$(DERIVED_FILE_DIR)/librtw_sae.a");
 				CONFIGURATION_BUILD_DIR = "$(SYMROOT)/$(CONFIGURATION)/Catalina";
 				CURRENT_PROJECT_VERSION = "$(MODULE_VERSION)";
-				GCC_PRECOMPILE_PREFIX_HEADER = YES;
+				GCC_PRECOMPILE_PREFIX_HEADER = NO;
 				GCC_PREFIX_HEADER = rtw/PrivateSPI.pch;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					USE_APPLE_SUPPLICANT,
