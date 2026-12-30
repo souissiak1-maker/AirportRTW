@@ -61,12 +61,19 @@ public:
     UInt64 getInterruptCount() const { return interruptCount; }
 
 private:
+    static constexpr size_t kDmaBucketCount = 64;
+    static constexpr size_t kBounceBufferSize = 4096;
+    static constexpr size_t kPreallocatedBounceCount = 256;
+    static constexpr size_t kMaxBouncePoolCount = 512;
+
     struct DMAEntry {
         IOBufferMemoryDescriptor *descriptor;
         void *virtualAddress;
         IOPhysicalAddress physicalAddress;
+        size_t capacity;
         size_t size;
         void *originalAddress;
+        bool pooled;
         DMAEntry *next;
     };
 
@@ -99,7 +106,15 @@ public: /* C compatibility operation tables */
 
 private:
 
+    static size_t dmaBucketIndex(IOPhysicalAddress address) {
+        return static_cast<size_t>(((address >> 12) ^ (address >> 18)) &
+                                   (kDmaBucketCount - 1));
+    }
+    DMAEntry *createDMAEntry(size_t capacity, bool pooled);
+    void initBouncePool();
     void *allocateDMA(size_t size, IOPhysicalAddress *physicalAddress);
+    IOPhysicalAddress allocateStreamingDMA(size_t size, void *original,
+                                           int direction);
     void freeDMAByVirtual(void *virtualAddress);
     void freeDMAByPhysical(IOPhysicalAddress physicalAddress);
     void setDMAOriginal(IOPhysicalAddress physicalAddress, void *original);
@@ -121,7 +136,9 @@ private:
 
     IOSimpleLock *dmaLock {nullptr};
     IOSimpleLock *pendingLock {nullptr};
-    DMAEntry *dmaEntries {nullptr};
+    DMAEntry *dmaBuckets[kDmaBucketCount] {};
+    DMAEntry *bouncePool {nullptr};
+    size_t bouncePoolCount {0};
     DMAEntry *pendingEntries {nullptr};
 };
 

@@ -108,11 +108,41 @@ bool Rtw89PciTransport::initWithDevice(IOPCIDevice *device, IOWorkLoop *loop)
     if (rtw88_compat_init() != 0)
         return false;
 
-    recordAttachStage("interrupt source creation/registration");
-    interruptSource = IOInterruptEventSource::interruptEventSource(
-        this, &Rtw89PciTransport::interruptOccurred, pciDevice, 0);
-    if (!interruptSource || workLoop->addEventSource(interruptSource) !=
-                                kIOReturnSuccess)
+    initBouncePool();
+
+    // Prefer PCI message-signalled interrupts; fall back to legacy INTx.
+    // PCI interrupt index zero is not necessarily the MSI vector.
+    for (int pass = 0; pass < 2 && !interruptSource; ++pass) {
+        for (int index = 0; ; ++index) {
+            int type = 0;
+            if (pciDevice->getInterruptType(index, &type) != kIOReturnSuccess)
+                break;
+            const bool isMSI = (type & kIOInterruptTypePCIMessaged) != 0;
+            if (isMSI != (pass == 0))
+                continue;
+            RTW_DIAGNOSTIC(pciDevice->setProperty("RTWInterruptIndex", index, 32));
+            RTW_DIAGNOSTIC(pciDevice->setProperty("RTWInterruptType", type, 32));
+            recordAttachStage("interrupt source creation");
+            auto *candidate = IOInterruptEventSource::interruptEventSource(
+                this, &Rtw89PciTransport::interruptOccurred, pciDevice, index);
+            if (!candidate) {
+                RTW_LOG("AirportRTW-RTW89: interrupt source creation failed index=%d type=%d\n", index, type);
+                continue;
+            }
+            recordAttachStage("interrupt workloop registration");
+            const IOReturn result = workLoop->addEventSource(candidate);
+            RTW_DIAGNOSTIC(pciDevice->setProperty("RTWInterruptRegistrationResult", result, 32));
+            if (result != kIOReturnSuccess) {
+                RTW_LOG("AirportRTW-RTW89: interrupt registration failed index=%d result=0x%x\n", index, result);
+                candidate->release();
+                continue;
+            }
+            interruptSource = candidate;
+            RTW_LOG("AirportRTW-RTW89: selected interrupt index=%d type=%d\n", index, type);
+            break;
+        }
+    }
+    if (!interruptSource)
         return false;
     RTW_LOG("AirportRTW-RTW89: transport ready; interrupt source held disabled\n");
     recordAttachStage("transport ready");
@@ -170,11 +200,19 @@ void Rtw89PciTransport::teardown()
     }
 
     drainPendingFree();
-    while (dmaEntries) {
-        DMAEntry *entry = dmaEntries;
-        dmaEntries = entry->next;
+    for (size_t i = 0; i < kDmaBucketCount; ++i) {
+        while (dmaBuckets[i]) {
+            DMAEntry *entry = dmaBuckets[i];
+            dmaBuckets[i] = entry->next;
+            releaseDMAEntry(entry);
+        }
+    }
+    while (bouncePool) {
+        DMAEntry *entry = bouncePool;
+        bouncePool = entry->next;
         releaseDMAEntry(entry);
     }
+    bouncePoolCount = 0;
 
     if (compatDevice) {
         IOFree(compatDevice, sizeof(*compatDevice));
@@ -217,14 +255,12 @@ void Rtw89PciTransport::interruptOccurred(OSObject *owner,
     }
 }
 
-void *Rtw89PciTransport::allocateDMA(size_t size,
-                                     IOPhysicalAddress *physicalAddress)
+Rtw89PciTransport::DMAEntry *Rtw89PciTransport::createDMAEntry(size_t capacity,
+                                                               bool pooled)
 {
     auto *descriptor = IOBufferMemoryDescriptor::inTaskWithPhysicalMask(
-        kernel_task,
-        kIOMemoryPhysicallyContiguous | kIODirectionInOut |
-            kIOMemoryKernelUserShared,
-        size, 0x00000000fffffff0ULL);
+        kernel_task, kIOMemoryPhysicallyContiguous | kIODirectionInOut,
+        capacity, 0x00000000fffffff0ULL);
     if (!descriptor || descriptor->prepare() != kIOReturnSuccess) {
         if (descriptor)
             descriptor->release();
@@ -245,19 +281,84 @@ void *Rtw89PciTransport::allocateDMA(size_t size,
         descriptor->release();
         return nullptr;
     }
-    bzero(virtualAddress, size);
+    bzero(virtualAddress, capacity);
     entry->descriptor = descriptor;
     entry->virtualAddress = virtualAddress;
     entry->physicalAddress = physical;
-    entry->size = size;
+    entry->capacity = capacity;
+    entry->size = capacity;
+    entry->pooled = pooled;
+    return entry;
+}
 
+void Rtw89PciTransport::initBouncePool()
+{
+    for (size_t i = 0; i < kPreallocatedBounceCount; ++i) {
+        DMAEntry *entry = createDMAEntry(kBounceBufferSize, true);
+        if (!entry)
+            break;
+        entry->size = 0;
+        entry->next = bouncePool;
+        bouncePool = entry;
+        ++bouncePoolCount;
+    }
+}
+
+void *Rtw89PciTransport::allocateDMA(size_t size,
+                                     IOPhysicalAddress *physicalAddress)
+{
+    if (preemption_enabled())
+        drainPendingFree();
+    DMAEntry *entry = createDMAEntry(size, false);
+    if (!entry)
+        return nullptr;
+
+    const size_t bucket = dmaBucketIndex(entry->physicalAddress);
     IOSimpleLockLock(dmaLock);
-    entry->next = dmaEntries;
-    dmaEntries = entry;
+    entry->next = dmaBuckets[bucket];
+    dmaBuckets[bucket] = entry;
     IOSimpleLockUnlock(dmaLock);
     if (physicalAddress)
-        *physicalAddress = physical;
-    return virtualAddress;
+        *physicalAddress = entry->physicalAddress;
+    return entry->virtualAddress;
+}
+
+IOPhysicalAddress Rtw89PciTransport::allocateStreamingDMA(size_t size,
+                                                          void *original,
+                                                          int direction)
+{
+    if (preemption_enabled())
+        drainPendingFree();
+
+    DMAEntry *entry = nullptr;
+    if (size <= kBounceBufferSize) {
+        IOSimpleLockLock(dmaLock);
+        if (bouncePool) {
+            entry = bouncePool;
+            bouncePool = entry->next;
+            --bouncePoolCount;
+        }
+        IOSimpleLockUnlock(dmaLock);
+        if (!entry && preemption_enabled())
+            entry = createDMAEntry(kBounceBufferSize, true);
+    } else if (preemption_enabled()) {
+        entry = createDMAEntry(size, false);
+    }
+    if (!entry)
+        return 0;
+
+    entry->size = size;
+    entry->originalAddress = original;
+    entry->next = nullptr;
+    if (direction == DMA_TO_DEVICE || direction == DMA_BIDIRECTIONAL)
+        memcpy(entry->virtualAddress, original, size);
+
+    const size_t bucket = dmaBucketIndex(entry->physicalAddress);
+    IOSimpleLockLock(dmaLock);
+    entry->next = dmaBuckets[bucket];
+    dmaBuckets[bucket] = entry;
+    IOSimpleLockUnlock(dmaLock);
+    return entry->physicalAddress;
 }
 
 void Rtw89PciTransport::releaseDMAEntry(DMAEntry *entry)
@@ -271,13 +372,17 @@ void Rtw89PciTransport::releaseDMAEntry(DMAEntry *entry)
 
 void Rtw89PciTransport::freeDMAByVirtual(void *virtualAddress)
 {
+    DMAEntry *entry = nullptr;
     IOSimpleLockLock(dmaLock);
-    DMAEntry **cursor = &dmaEntries;
-    while (*cursor && (*cursor)->virtualAddress != virtualAddress)
-        cursor = &(*cursor)->next;
-    DMAEntry *entry = *cursor;
-    if (entry)
-        *cursor = entry->next;
+    for (size_t i = 0; i < kDmaBucketCount && !entry; ++i) {
+        DMAEntry **cursor = &dmaBuckets[i];
+        while (*cursor && (*cursor)->virtualAddress != virtualAddress)
+            cursor = &(*cursor)->next;
+        if (*cursor) {
+            entry = *cursor;
+            *cursor = entry->next;
+        }
+    }
     IOSimpleLockUnlock(dmaLock);
     if (!entry)
         return;
@@ -294,13 +399,24 @@ void Rtw89PciTransport::freeDMAByVirtual(void *virtualAddress)
 
 void Rtw89PciTransport::freeDMAByPhysical(IOPhysicalAddress physicalAddress)
 {
+    const size_t bucket = dmaBucketIndex(physicalAddress);
     IOSimpleLockLock(dmaLock);
-    DMAEntry **cursor = &dmaEntries;
+    DMAEntry **cursor = &dmaBuckets[bucket];
     while (*cursor && (*cursor)->physicalAddress != physicalAddress)
         cursor = &(*cursor)->next;
     DMAEntry *entry = *cursor;
-    if (entry)
+    if (entry) {
         *cursor = entry->next;
+        if (entry->pooled && bouncePoolCount < kMaxBouncePoolCount) {
+            entry->originalAddress = nullptr;
+            entry->size = 0;
+            entry->next = bouncePool;
+            bouncePool = entry;
+            ++bouncePoolCount;
+            IOSimpleLockUnlock(dmaLock);
+            return;
+        }
+    }
     IOSimpleLockUnlock(dmaLock);
     if (!entry)
         return;
@@ -318,8 +434,9 @@ void Rtw89PciTransport::freeDMAByPhysical(IOPhysicalAddress physicalAddress)
 void Rtw89PciTransport::setDMAOriginal(IOPhysicalAddress physicalAddress,
                                        void *original)
 {
+    const size_t bucket = dmaBucketIndex(physicalAddress);
     IOSimpleLockLock(dmaLock);
-    for (DMAEntry *entry = dmaEntries; entry; entry = entry->next) {
+    for (DMAEntry *entry = dmaBuckets[bucket]; entry; entry = entry->next) {
         if (entry->physicalAddress == physicalAddress) {
             entry->originalAddress = original;
             break;
@@ -331,8 +448,9 @@ void Rtw89PciTransport::setDMAOriginal(IOPhysicalAddress physicalAddress,
 void Rtw89PciTransport::syncDMAForCPU(IOPhysicalAddress physicalAddress,
                                       size_t size)
 {
+    const size_t bucket = dmaBucketIndex(physicalAddress);
     IOSimpleLockLock(dmaLock);
-    for (DMAEntry *entry = dmaEntries; entry; entry = entry->next) {
+    for (DMAEntry *entry = dmaBuckets[bucket]; entry; entry = entry->next) {
         if (entry->physicalAddress == physicalAddress &&
             entry->originalAddress) {
             void *destination = entry->originalAddress;
@@ -349,8 +467,9 @@ void Rtw89PciTransport::syncDMAForCPU(IOPhysicalAddress physicalAddress,
 void Rtw89PciTransport::syncDMAForDevice(IOPhysicalAddress physicalAddress,
                                          size_t size)
 {
+    const size_t bucket = dmaBucketIndex(physicalAddress);
     IOSimpleLockLock(dmaLock);
-    for (DMAEntry *entry = dmaEntries; entry; entry = entry->next) {
+    for (DMAEntry *entry = dmaBuckets[bucket]; entry; entry = entry->next) {
         if (entry->physicalAddress == physicalAddress &&
             entry->originalAddress) {
             void *destination = entry->virtualAddress;
@@ -472,16 +591,9 @@ void Rtw89PciTransport::freeCoherent(struct device *, size_t, void *memory,
 unsigned long Rtw89PciTransport::mapSingle(struct device *, void *memory,
                                            size_t size, int direction)
 {
-    if (!active || !memory)
+    if (!active || !memory || size == 0)
         return 0;
-    IOPhysicalAddress physical = 0;
-    void *bounce = active->allocateDMA(size, &physical);
-    if (!bounce)
-        return 0;
-    active->setDMAOriginal(physical, memory);
-    if (direction == DMA_TO_DEVICE || direction == DMA_BIDIRECTIONAL)
-        memcpy(bounce, memory, size);
-    return physical;
+    return active->allocateStreamingDMA(size, memory, direction);
 }
 
 void Rtw89PciTransport::unmapSingle(struct device *, unsigned long dma,

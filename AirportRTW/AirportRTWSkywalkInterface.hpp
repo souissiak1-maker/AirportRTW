@@ -16,6 +16,7 @@
 
 class AirportRTWSkywalkInterface : public IO80211InfraProtocol {
     OSDeclareDefaultStructors(AirportRTWSkywalkInterface)
+    friend class AirportRTW;
     
 public:
     virtual bool init(IOService *) override;

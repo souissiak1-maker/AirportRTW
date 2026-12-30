@@ -247,6 +247,7 @@ public:
     thread_call_t powerOnThreadCall;
     thread_call_t powerOffThreadCall;
     UInt32 pmPowerState;
+    volatile UInt32 pmRequestedPowerState {kPowerStateOn};
     IOService *pmPolicyMaker;
     UInt8 pmPCICapPtr;
     bool magicPacketEnabled;
@@ -256,6 +257,7 @@ public:
     uint8_t power_state;
     struct ieee80211_node *fNextNodeToSend;
     bool fScanResultWrapping;
+    bool fScanPending {false};
     UInt64 rtwScanRequestCount {0};
     UInt64 rtwScanResultRequestCount {0};
     IOTimerEventSource *scanSource;

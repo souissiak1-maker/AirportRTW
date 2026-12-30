@@ -59,6 +59,10 @@ struct Rtw88LinuxContext {
     bool awdlDiscovery;
     bool awdlDiscoveryApplied;
     bool scanning;
+    uint16_t assocChannel;
+    uint16_t assocWidthMHz;
+    uint16_t assocCenterFrequency;
+    uint8_t assocBssid[6];
     uint16_t txAmpduMask;
     volatile uint64_t ampduTxStartCount;
     volatile uint64_t ampduTxStartFailCount;
@@ -150,6 +154,8 @@ bool rtw88LinuxPrepareConnection(Rtw88LinuxContext *context,
                                  const uint8_t bssid[6], uint16_t channel);
 void rtw88LinuxScanBegin(Rtw88LinuxContext *context);
 void rtw88LinuxScanEnd(Rtw88LinuxContext *context);
+bool rtw88LinuxRestoreConnectedChannel(Rtw88LinuxContext *context,
+                                       bool keepScanning);
 bool rtw88LinuxIsScanning(Rtw88LinuxContext *context);
 bool rtw88LinuxGetCapabilities(Rtw88LinuxContext *context, bool fiveGHz,
                                Rtw88NativeCapabilities &caps);
@@ -186,5 +192,6 @@ bool rtw88LinuxConfigureQueue(Rtw88LinuxContext *context, uint8_t accessClass,
                               uint16_t txop);
 void rtw88LinuxUpdateSlot(Rtw88LinuxContext *context, bool shortSlot);
 void rtw88LinuxSetAllMulticast(Rtw88LinuxContext *context, bool enabled);
+bool rtw88LinuxGetCoexState(Rtw88LinuxContext *context, uint32_t outState[7]);
 
 #endif /* Rtw88LinuxBridge_hpp */

@@ -13,6 +13,7 @@
 
 /* Pull in all compat headers in dependency order */
 #include "iokit_shim.h"
+#include "../../../include/AirportRTWDiagnostics.h"
 
 /* Attribute macros must be defined AFTER iokit_shim.h: the real macOS SDK
  * (os/base.h) probes `__has_attribute(fallthrough)`, and a pre-existing
@@ -284,9 +285,11 @@ bool rtw88_get_sta_context_snapshot(struct rtw_dev *rtwdev,
                                     struct ieee80211_sta *sta,
                                     struct rtw88_sta_context_snapshot *snapshot);
 
-/* Force-disable BT coexistence by clearing efuse.btcoex. Must be called
- * between rtw_pci_probe and the chip's start() op. See rtw88_compat.c. */
-void rtw88_force_wifi_only(void);
+/* RTW88 Bluetooth coexistence lifecycle & passive observation helpers. */
+struct ieee80211_hw;
+void rtw88_coex_media_disconnect(struct ieee80211_hw *hw);
+void rtw88_coex_power_down(struct ieee80211_hw *hw);
+bool rtw88_get_coex_state(struct rtw_dev *rtwdev, uint32_t out_state[7]);
 
 /* TX flow control. rtw88_be_tx_avail() returns the BE ring's free-slot count
  * so the output path can stall (backpressure) instead of dropping when full.
@@ -323,6 +326,10 @@ void rtw88_connect_hw_setup(struct ieee80211_hw *hw,
 void rtw88_restore_connected_hw(struct ieee80211_hw *hw,
                                  struct ieee80211_vif *vif,
                                  const uint8_t *bssid);
+void rtw88_bgscan_home_channel(struct ieee80211_hw *hw,
+                               struct ieee80211_vif *vif,
+                               const uint8_t *bssid,
+                               bool keep_open_bcn);
 
 /* Register the single active VIF so ieee80211_iterate_active_interfaces*
  * can call back into rtw88 internals (e.g. rtw_build_rsvd_page_iter for

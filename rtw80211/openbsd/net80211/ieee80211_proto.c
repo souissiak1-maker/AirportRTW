@@ -1528,7 +1528,10 @@ justcleanup:
              * Other INIT transitions still discard the node cache.
              */
             if (!(ostate == IEEE80211_S_SCAN &&
-                  ic->ic_wcl_scan_requested && !ic->ic_wcl_join_requested))
+                  ic->ic_wcl_scan_requested && !ic->ic_wcl_join_requested) &&
+                !ic->ic_preserve_scan_cache)
+#else
+            if (!ic->ic_preserve_scan_cache)
 #endif
 			ieee80211_free_allnodes(ic, 1);
 			break;
@@ -1582,7 +1585,8 @@ justcleanup:
 			timeout_del(&ic->ic_bgscan_timeout);
 			ic->ic_bgscan_fail = 0;
 			ieee80211_stop_ampdu_tx(ic, ni, mgt);
-			ieee80211_free_allnodes(ic, 1);
+			if (!ic->ic_preserve_scan_cache)
+				ieee80211_free_allnodes(ic, 1);
 			/* FALLTHROUGH */
 		case IEEE80211_S_AUTH:
 		case IEEE80211_S_ASSOC:
@@ -1724,14 +1728,6 @@ justcleanup:
                 ic->ic_opmode == IEEE80211_M_STA && ic->ic_event_handler)
                 ic->ic_event_handler(ic, IEEE80211_EVT_STA_ASSOC_DONE, NULL);
             if (!(ic->ic_flags & IEEE80211_F_RSNON)) {
-#elif defined(USE_APPLE_SUPPLICANT)
-            {
-#elif (defined IO80211FAMILY_V2)
-            if (ieee80211_is_8021x_akm((enum ieee80211_akm)ni->ni_rsnakms) ||
-                !(ic->ic_flags & IEEE80211_F_RSNON)) {
-#else
-			if (!(ic->ic_flags & IEEE80211_F_RSNON)) {
-#endif
 				/*
 				 * NB: When RSN is enabled, we defer setting
 				 * the link up until the port is valid.
@@ -1739,6 +1735,26 @@ justcleanup:
 				ieee80211_set_link_state(ic, LINK_STATE_UP);
 				ni->ni_assoc_fail = 0;
 			}
+#else
+#if defined(USE_APPLE_SUPPLICANT)
+			ieee80211_set_link_state(ic, LINK_STATE_UP);
+			ni->ni_assoc_fail = 0;
+#elif (defined IO80211FAMILY_V2)
+			if (ieee80211_is_8021x_akm((enum ieee80211_akm)ni->ni_rsnakms) ||
+			    !(ic->ic_flags & IEEE80211_F_RSNON)) {
+				ieee80211_set_link_state(ic, LINK_STATE_UP);
+				ni->ni_assoc_fail = 0;
+			}
+#else
+			if (!(ic->ic_flags & IEEE80211_F_RSNON)) {
+				ieee80211_set_link_state(ic, LINK_STATE_UP);
+				ni->ni_assoc_fail = 0;
+			}
+#endif
+			if (ostate == IEEE80211_S_ASSOC &&
+			    ic->ic_opmode == IEEE80211_M_STA && ic->ic_event_handler)
+				ic->ic_event_handler(ic, IEEE80211_EVT_STA_ASSOC_DONE, NULL);
+#endif
             ni->ni_fails = 0;
             ni = ieee80211_find_node(ic, ni->ni_macaddr);
             if (ni)

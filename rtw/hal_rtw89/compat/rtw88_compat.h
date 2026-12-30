@@ -13,6 +13,7 @@
 
 /* Pull in all compat headers in dependency order */
 #include "iokit_shim.h"
+#include "../../../include/AirportRTWDiagnostics.h"
 
 /* Attribute macros must be defined AFTER iokit_shim.h: the real macOS SDK
  * (os/base.h) probes `__has_attribute(fallthrough)`, and a pre-existing

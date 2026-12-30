@@ -23,6 +23,7 @@
 
 class AirportRTWSkywalkInterface : public IO80211InfraProtocol {
     OSDeclareDefaultStructors(AirportRTWSkywalkInterface)
+    friend class AirportRTW;
 
 public:
 #ifdef AIRPORT_WCL

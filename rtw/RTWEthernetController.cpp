@@ -412,15 +412,6 @@ bool RTWEthernetController::initPCIPowerManagment(IOPCIDevice *provider)
 {
     UInt16 reg16;
 
-    reg16 = provider->configRead16(kIOPCIConfigCommand);
-
-    reg16 |= ( kIOPCICommandBusMaster       |
-               kIOPCICommandMemorySpace     |
-               kIOPCICommandMemWrInvalidate );
-
-    reg16 &= ~kIOPCICommandIOSpace;  // disable I/O space
-
-    provider->configWrite16( kIOPCIConfigCommand, reg16 );
     provider->findPCICapability(kIOPCIPowerManagementCapability,
                                 &pmPCICapPtr);
     if (pmPCICapPtr) {
@@ -431,6 +422,17 @@ bool RTWEthernetController::initPCIPowerManagment(IOPCIDevice *provider)
         provider->configWrite16((pmPCICapPtr + 4), 0x8000 );
         IOSleep(10);
     }
+
+    reg16 = provider->configRead16(kIOPCIConfigCommand);
+
+    reg16 |= ( kIOPCICommandBusMaster       |
+               kIOPCICommandMemorySpace     |
+               kIOPCICommandMemWrInvalidate );
+
+    reg16 &= ~kIOPCICommandIOSpace;  // disable I/O space
+
+    provider->configWrite16( kIOPCIConfigCommand, reg16 );
+    provider->configWrite8(0x41, 0);
     return true;
 }
 

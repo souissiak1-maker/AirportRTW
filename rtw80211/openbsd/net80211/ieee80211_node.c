@@ -1420,6 +1420,9 @@ ieee80211_end_scan(struct _ifnet *ifp)
     int roamscan = bgscan &&
                 (ic->ic_flags & IEEE80211_F_DISABLE_BG_AUTO_CONNECT) == 0;
     
+    if (bgscan)
+        ic->ic_mgt_timer = 0;
+
     if (ic->ic_event_handler)
         (*ic->ic_event_handler)(ic, IEEE80211_EVT_SCAN_DONE, NULL);
     
@@ -2373,6 +2376,9 @@ ieee80211_clean_inactive_nodes(struct ieee80211com *ic, int inact_max)
             continue;
         ni->ni_scangen = gen;
         if (ni->ni_refcnt > 0 || ni->ni_inact < inact_max)
+            continue;
+        if (ic->ic_state == IEEE80211_S_RUN && ic->ic_bss != NULL &&
+            IEEE80211_ADDR_EQ(ni->ni_bssid, ic->ic_bss->ni_bssid))
             continue;
         ieee80211_free_node(ic, ni);
         ic->ic_stats.is_node_timeout++;

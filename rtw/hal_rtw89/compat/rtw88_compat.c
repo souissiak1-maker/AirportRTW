@@ -424,6 +424,8 @@ irq_handler_t g_irq_handler = NULL;
 irq_handler_t g_irq_thread_fn = NULL;
 void *g_irq_dev_id = NULL;
 thread_call_t g_irq_thread_call = NULL;
+static volatile int g_irq_running = 0;
+static volatile int g_irq_pending = 0;
 
 #include "../../../include/AWDL/RTWMac80211Registry.h"
 
@@ -435,13 +437,27 @@ void rtw88_set_tx_resume_cb(void (*cb)(void)) { g_tx_resume_cb = cb; }
 
 static void rtw88_irq_thread_wrapper(thread_call_param_t param0, thread_call_param_t param1)
 {
-    if (g_irq_thread_fn && g_irq_dev_id)
-        g_irq_thread_fn(0, g_irq_dev_id);
+    (void)param0;
+    (void)param1;
+    do {
+        __sync_lock_test_and_set(&g_irq_pending, 0);
+        if (g_irq_thread_fn && g_irq_dev_id)
+            g_irq_thread_fn(0, g_irq_dev_id);
 
-    /* tx_isr has now advanced the ring read pointer and freed slots; let the
-     * kext resume TX if it had stalled the output queue for backpressure. */
-    if (g_tx_resume_cb)
-        g_tx_resume_cb();
+        /* tx_isr has now advanced the ring read pointer and freed slots; let the
+         * kext resume TX if it had stalled the output queue for backpressure. */
+        if (g_tx_resume_cb)
+            g_tx_resume_cb();
+    } while (__sync_fetch_and_add(&g_irq_pending, 0));
+
+    __sync_synchronize();
+    __sync_lock_test_and_set(&g_irq_running, 0);
+    __sync_synchronize();
+
+    if (__sync_fetch_and_add(&g_irq_pending, 0) &&
+        __sync_bool_compare_and_swap(&g_irq_running, 0, 1) &&
+        g_irq_thread_call)
+        thread_call_enter(g_irq_thread_call);
 }
 
 /* BE-ring free-slot count for the kext flow-control decision. */
@@ -459,6 +475,8 @@ int rtw88_devm_request_threaded_irq(struct device *dev, unsigned int irq,
     g_irq_handler = handler;
     g_irq_thread_fn = thread_fn;
     g_irq_dev_id = dev_id;
+    g_irq_running = 0;
+    g_irq_pending = 0;
     if (g_irq_thread_call == NULL) {
         g_irq_thread_call = thread_call_allocate((thread_call_func_t)rtw88_irq_thread_wrapper, NULL);
     }
@@ -476,6 +494,8 @@ void rtw88_devm_free_irq(struct device *dev, unsigned int irq, void *dev_id)
     g_irq_handler = NULL;
     g_irq_thread_fn = NULL;
     g_irq_dev_id = NULL;
+    g_irq_running = 0;
+    g_irq_pending = 0;
 }
 
 void rtw88_trigger_interrupt(void)
@@ -483,7 +503,10 @@ void rtw88_trigger_interrupt(void)
     if (g_irq_handler && g_irq_dev_id) {
         int ret = g_irq_handler(0, g_irq_dev_id);
         if (ret == IRQ_WAKE_THREAD && g_irq_thread_call) {
-            thread_call_enter(g_irq_thread_call);
+            __sync_lock_test_and_set(&g_irq_pending, 1);
+            __sync_synchronize();
+            if (__sync_bool_compare_and_swap(&g_irq_running, 0, 1))
+                thread_call_enter(g_irq_thread_call);
         }
     }
 }
