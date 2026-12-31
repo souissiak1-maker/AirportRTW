@@ -88,10 +88,44 @@ eventHandler(struct ieee80211com *ic, int msgCode, void *data)
     }
 }
 
+// Compute and report Link Quality Metric to SCDynamicStore via Skywalk setLQM().
+// On Sonoma 14.4+ (and WCL Sequoia/Tahoe) the legacy setLinkQualityMetric()
+// call is commented out; without this, State:/Network/Interface/<if>/LinkQuality
+// stays at -2 (off), PCInterfaceUsabilityMonitor marks the Wi-Fi unusable and
+// apsd refuses to connect (iServices: iMessage stuck "Waiting for Push Token").
+void AirportRTW::updateLQMIfChanged()
+{
+    if (!fNetIf || !fHalService) {
+        return;
+    }
+    struct ieee80211com *ic = fHalService->get80211Controller();
+    if (!ic || ic->ic_state != IEEE80211_S_RUN) {
+        return;
+    }
+    struct ieee80211_node *ni = ic->ic_bss;
+    if (!ni) {
+        return;
+    }
+    int rssi_norm = ni->ni_rssi; // dBm + 100 (RTW_MIN_DBM = -100)
+    unsigned long long lq;
+    if (rssi_norm >= 30) {
+        lq = 100; // >= -70 dBm
+    } else if (rssi_norm >= 15) {
+        lq = 50;  // >= -85 dBm
+    } else {
+        lq = 25;  // weak but above apsd threshold 11
+    }
+    if (lq != fLastReportedLQM) {
+        fLastReportedLQM = lq;
+        fNetIf->setLQM(lq);
+    }
+}
+
 void AirportRTW::watchdogAction(IOTimerEventSource *timer)
 {
     struct _ifnet *ifp = &fHalService->get80211Controller()->ic_ac.ac_if;
     (*ifp->if_watchdog)(ifp);
+    updateLQMIfChanged();
     watchdogTimer->setTimeoutMS(kWatchDogTimerPeriod);
 }
 
@@ -109,6 +143,7 @@ bool AirportRTW::init(OSDictionary *properties)
     bool ret = super::init(properties);
     awdlSyncEnable = true;
     power_state = 1;
+    fLastReportedLQM = 0;
     pmPowerState = kPowerStateOn;
     pmRequestedPowerState = kPowerStateOn;
     memset(geo_location_cc, 0, sizeof(geo_location_cc));
@@ -516,8 +551,10 @@ setLinkStateGated(OSObject *target, void *arg0, void *arg1, void *arg2, void *ar
     that->fNetIf->postMessage(APPLE80211_M_SSID_CHANGED, NULL, 0, false);
     if ((IO80211LinkState)(uint64_t)arg0 == kIO80211NetworkLinkUp) {
         that->fNetIf->reportLinkStatus(3, 0x80);
+        that->updateLQMIfChanged();
     } else {
         that->fNetIf->reportLinkStatus(1, 0);
+        that->fLastReportedLQM = 0;
     }
     that->bsdInterface->setLinkState((IO80211LinkState)(uint64_t)arg0);
     return ret;

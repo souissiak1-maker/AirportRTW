@@ -178,6 +178,7 @@ public:
     bool createMediumTables(const IONetworkMedium **primary);
     void releaseAll();
     void watchdogAction(IOTimerEventSource *timer);
+    void updateLQMIfChanged();
 
     virtual SInt32 enableFeature(IO80211FeatureCode, void*) override;
     virtual bool isCommandProhibited(int command) override {
@@ -267,6 +268,7 @@ public:
     u_int32_t current_authtype_upper;
     UInt64 currentSpeed;
     UInt32 currentStatus;
+    UInt64 fLastReportedLQM;
     bool disassocIsVoluntary;
     char geo_location_cc[3];
 
