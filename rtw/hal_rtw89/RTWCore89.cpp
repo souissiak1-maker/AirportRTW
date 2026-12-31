@@ -1457,8 +1457,19 @@ int RTWCore89::setKey(struct ieee80211com *ic, struct ieee80211_node *node,
     const auto *peer = node ? node : ic->ic_bss;
     if (key->k_cipher == IEEE80211_CIPHER_BIP ||
         (key->k_cipher == IEEE80211_CIPHER_CCMP &&
-         (ic->ic_sae_enabled || (peer && (peer->ni_flags & IEEE80211_NODE_MFP)))))
-        return ieee80211_set_key(ic, node, key);
+         (ic->ic_sae_enabled || (peer && (peer->ni_flags & IEEE80211_NODE_MFP))))) {
+        const int error = ieee80211_set_key(ic, node, key);
+        // net80211 has separate flags for data and robust management frames.
+        // Activate its existing 802.11w processing only after a negotiated
+        // pairwise software key has actually been installed for this BSS.
+        if (!error && node && node == ic->ic_bss && ic->ic_opmode == IEEE80211_M_STA &&
+            (ic->ic_caps & IEEE80211_C_MFP) && (node->ni_flags & IEEE80211_NODE_MFP) &&
+            key == &node->ni_pairwise_key && key->k_cipher == IEEE80211_CIPHER_CCMP &&
+            (key->k_flags & IEEE80211_KEY_SWCRYPTO) &&
+            !(key->k_flags & IEEE80211_KEY_GROUP) && key->k_priv)
+            node->ni_flags |= IEEE80211_NODE_RXMGMTPROT | IEEE80211_NODE_TXMGMTPROT;
+        return error;
+    }
     if (key->k_cipher == IEEE80211_CIPHER_TKIP)
         return ieee80211_set_key(ic, node, key);
     auto *sc = static_cast<struct rtw89_softc *>(ic->ic_if.if_softc);
@@ -1486,6 +1497,8 @@ void RTWCore89::deleteKey(struct ieee80211com *ic, struct ieee80211_node *node,
 {
     if (!ic || !key)
         return;
+    if (node && key == &node->ni_pairwise_key)
+        node->ni_flags &= ~(IEEE80211_NODE_RXMGMTPROT | IEEE80211_NODE_TXMGMTPROT);
     if (key->k_flags & IEEE80211_KEY_SWCRYPTO) {
         ieee80211_delete_key(ic, node, key);
         return;
